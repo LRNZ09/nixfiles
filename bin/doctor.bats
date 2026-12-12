@@ -34,7 +34,12 @@ setup_file() {
 	# Where Claude Code and Pi look for their global AGENTS.md.
 	CLAUDE_HOME="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 	PI_AGENT_DIR="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
-	export REPO CONFIG_HOME RECORD PROTO_STORE AGENTS_ROOT CLAUDE_HOME PI_AGENT_DIR
+	# The gitleaks hooks in configs/git/config name ~/.config literally, not
+	# $XDG_CONFIG_HOME, so the rules and the work-Mac marker are checked there.
+	GITLEAKS_DIR="$HOME/.config/gitleaks"
+	CONFIG_WORK="$HOME/.config/git/config-work"
+	export REPO CONFIG_HOME RECORD PROTO_STORE AGENTS_ROOT CLAUDE_HOME PI_AGENT_DIR \
+		GITLEAKS_DIR CONFIG_WORK
 	echo "# repo: $REPO" >&3
 	echo "# proto store: $PROTO_STORE" >&3
 	echo "# agents root: $AGENTS_ROOT" >&3
@@ -72,6 +77,17 @@ require_link() {
 	assert_link "$CONFIG_HOME/git" "$RECORD/git"
 }
 
+@test "~/.gitconfig does not exist" {
+	# git reads ~/.gitconfig after ~/.config/git/config, so its values win over
+	# the record's. Once it exists, git config --global also writes there, so a
+	# tool that sets something leaves the record behind in silence.
+	[ ! -e "$HOME/.gitconfig" ] || {
+		echo "$HOME/.gitconfig exists: it overrides the record, and git config --global writes there"
+		echo "move what this Mac needs into configs/git/config-local, never into the public config, then remove it"
+		return 1
+	}
+}
+
 @test "~/.config/fish links into this clone" {
 	assert_link "$CONFIG_HOME/fish" "$RECORD/fish"
 }
@@ -107,6 +123,36 @@ require_link() {
 		echo "run: cd $REPO && lefthook install"
 		echo "without them gitleaks does not see a commit until CI scans the push,"
 		echo "by which time it is public"
+		return 1
+	}
+}
+
+@test "~/.config/gitleaks/default.toml exists" {
+	# Every Mac needs it: a personal Mac's hooks use it, and work.toml extends it.
+	[ -f "$GITLEAKS_DIR/default.toml" ] || {
+		echo "$GITLEAKS_DIR/default.toml is missing, so the gitleaks hooks refuse every commit and push"
+		echo "see the gitleaks rules in INSTALL.md"
+		return 1
+	}
+}
+
+@test "a Mac without config-work has no work.toml" {
+	# The hooks read work.toml only when config-work exists. Anywhere else it is
+	# a copy of the private work terms that nothing uses.
+	[ ! -e "$CONFIG_WORK" ] || skip "this is a work Mac (it has config-work)"
+	[ ! -e "$GITLEAKS_DIR/work.toml" ] || {
+		echo "$GITLEAKS_DIR/work.toml holds the work terms, and no hook here reads it"
+		echo "on a personal Mac, run: rm $GITLEAKS_DIR/work.toml"
+		echo "on a work Mac, add $CONFIG_WORK instead (see INSTALL.md)"
+		return 1
+	}
+}
+
+@test "a Mac with config-work has work.toml" {
+	[ -e "$CONFIG_WORK" ] || skip "this is a personal Mac (it has no config-work)"
+	[ -f "$GITLEAKS_DIR/work.toml" ] || {
+		echo "$GITLEAKS_DIR/work.toml is missing, so the gitleaks hooks refuse every commit and push"
+		echo "save it from the password manager and chmod 600 it (see INSTALL.md)"
 		return 1
 	}
 }

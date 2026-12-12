@@ -1,5 +1,7 @@
 # The macOS settings I keep on every Mac, personal and work, as defaults
-# writes. I picked them one by one on 2026-12-12 from the old Mac's settings.
+# writes, plus the firewall. I picked them one by one on 2026-12-12 from the
+# old Mac's settings. The firewall line uses sudo, so the script asks for your
+# password once.
 #
 # Run it once on a new Mac, with Safari, Mail, Calendar and Music quit:
 #   fish configs/macos/defaults.fish
@@ -102,6 +104,10 @@ defaults write com.apple.Music preferredDownloadAudioQuality -int 20  # Download
 defaults write com.apple.QuickTimePlayerX MGRecordingCompressionPresetIdentifier -string MGCompressionPresetMaximumQuality  # Record in QuickTime Player at Maximum quality instead of High
 defaults write com.apple.DiskUtility SidebarShowAllDevices -bool true  # Show all devices, not only volumes, in the Disk Utility sidebar
 defaults write com.apple.dt.Xcode IDEFileExtensionDisplayMode -int 1  # Show all file extensions in Xcode navigators
+
+# --- Firewall, on every Mac. Signed apps stay allowed; any other program that
+# listens makes macOS ask once whether to allow incoming connections.
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on  # Turn on the application firewall
 
 # --- Restart what reads these settings, then log out and back in once
 killall Dock  # applies the Dock, hot corner and Mission Control lines

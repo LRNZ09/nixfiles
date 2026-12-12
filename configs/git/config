@@ -132,7 +132,7 @@
 # names a term on its private list or holds a secret
 # (~/.config/gitleaks/work.toml, which extends default.toml's built-in secret
 # rules). config-work switches it off in work repos (see the includeIf rules
-# below), and gitleaks-off in dotclaude and sprint-demos.
+# below), and gitleaks-off in dotclaude, sprint-demos and dotmac.
 # bin/gitleaks-hooks.bats tests these hooks.
 [hook "gitleaks-msg"]
 	event = commit-msg
@@ -182,4 +182,8 @@ done; :"
 
 # Personal sprint demo decks name work terms too.
 [includeIf "gitdir:~/Developer/LRNZ09/sprint-demos/"]
+	path = gitleaks-off
+
+# The private new-Mac guide names work terms too.
+[includeIf "gitdir:~/Developer/LRNZ09/dotmac/"]
 	path = gitleaks-off

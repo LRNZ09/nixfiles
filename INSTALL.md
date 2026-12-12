@@ -31,7 +31,7 @@ On a fresh Mac, in order. Every step is idempotent except the links, which never
    ln -s "$PWD/configs/git" ~/.config/git
    ```
 
-   From here the git config runs gitleaks as hooks in every repo, with the configs in `~/.config/gitleaks/`, so every commit and push is refused until both are there. `default.toml` turns on gitleaks' built-in secret rules; `work.toml`, the private work terms, comes from the password manager:
+   From here the git config runs gitleaks as hooks in every repo, with the rules in `~/.config/gitleaks/`, so every commit and push is refused until the rules file is there. `default.toml` turns on gitleaks' built-in secret rules. Every Mac needs it:
 
    ```sh
    mkdir -m 700 -p ~/.config/gitleaks
@@ -39,11 +39,11 @@ On a fresh Mac, in order. Every step is idempotent except the links, which never
    chmod 600 ~/.config/gitleaks/default.toml
    ```
 
-   Then save `work.toml` there from the password manager and `chmod 600` it. `bats bin/gitleaks-hooks.bats` tests the hooks.
+   A work Mac, the one with `config-work` (see below), uses `work.toml` instead: the private work terms plus `default.toml`'s rules. On a work Mac, save `work.toml` there from the password manager and `chmod 600` it. Until it is there, the hooks refuse every commit and push. A personal Mac has no `work.toml`. `bats bin/gitleaks-hooks.bats` tests the hooks.
 
    The git config also runs angerona before every push. Until step 5 installs it, git refuses every push.
 
-   `config-local` (the name, email and signing key) and `config-work` (the work identity under `~/Developer/work`) are not in the repo. Copy each `.example` file next to it and fill it in, as [configs/git/README.md](configs/git/README.md) says. Without `config-local`, git refuses every commit, because it has no name or email. Without `config-work`, work repos use the personal identity, and the work-term guard refuses their commits.
+   `config-local` (the name, email and signing key) and `config-work` (the work identity under `~/Developer/work`) are not in the repo. Copy `config-local.example` to `config-local` and fill it in, as [configs/git/README.md](configs/git/README.md) says. On a work Mac only, do the same for `config-work`: with it, the hooks use `work.toml`. Without `config-local`, git refuses every commit, because it has no name or email. Without `config-work`, work repos use the personal identity, and the hooks check them with the default rules only.
 
 4. The toolchains:
 

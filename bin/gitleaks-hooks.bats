@@ -2,15 +2,17 @@
 # dotconfigs/bin/gitleaks-hooks.bats — the work-term guard's git hooks, as
 # configs/git/config defines them, run in throwaway repos. Each test copies the
 # hooks it needs into a repo of its own, under a fake HOME with a fake term
-# list, so neither the real list nor the global git config is read.
+# list, so neither the real list nor the global git config is read. The fake
+# HOME is a work Mac (it has config-work) until a test calls personal.
 #
 # Run it with: bats bin/gitleaks-hooks.bats
 
 setup() {
 	REPO=$(cd -- "$(dirname -- "$BATS_TEST_FILENAME")/.." && pwd -P)
-	export HOME="$BATS_TEST_TMPDIR/home" GIT_CONFIG_NOSYSTEM=1
+	export HOME="$BATS_TEST_TMPDIR/my home" GIT_CONFIG_NOSYSTEM=1
 	unset XDG_CONFIG_HOME GIT_CONFIG_GLOBAL
-	mkdir -p "$HOME/.config/gitleaks"
+	mkdir -p "$HOME/.config/gitleaks" "$HOME/.config/git"
+	: >"$HOME/.config/git/config-work"
 	printf '[extend]\nuseDefault = true\n' >"$HOME/.config/gitleaks/default.toml"
 	printf '[extend]\npath = "%s"\n\n[[rules]]\nid = "term-1"\ndescription = "Initech"\nregex = "(?i)\\\\QInitech\\\\E"\n' \
 		"$HOME/.config/gitleaks/default.toml" >"$HOME/.config/gitleaks/work.toml"
@@ -40,6 +42,11 @@ commit() {
 	printf '%s\n' "$2" >"$1"
 	git add "$1"
 	git commit -qm "add $1"
+}
+
+# Makes the fake HOME a personal Mac: no config-work, no work.toml.
+personal() {
+	rm "$HOME/.config/git/config-work" "$HOME/.config/gitleaks/work.toml"
 }
 
 @test "msg refuses a message naming a term" {
@@ -76,10 +83,75 @@ commit() {
 	[ "$status" -eq 0 ]
 }
 
-@test "staged refuses when work.toml is missing" {
+@test "staged refuses on a work Mac without work.toml" {
 	hook gitleaks-staged
 	rm "$HOME/.config/gitleaks/work.toml"
 	run commit f hello
+	[ "$status" -ne 0 ]
+}
+
+@test "msg refuses on a work Mac without work.toml" {
+	hook gitleaks-msg
+	rm "$HOME/.config/gitleaks/work.toml"
+	echo x >f
+	git add f
+	run git commit -qm "fix typo"
+	[ "$status" -ne 0 ]
+}
+
+@test "push refuses on a work Mac without work.toml" {
+	hook gitleaks-push
+	rm "$HOME/.config/gitleaks/work.toml"
+	commit f hello
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+@test "msg passes a term on a personal Mac" {
+	personal
+	hook gitleaks-msg
+	echo x >f
+	git add f
+	run git commit -qm "fix for Initech"
+	[ "$status" -eq 0 ]
+}
+
+@test "msg refuses a secret on a personal Mac" {
+	personal
+	hook gitleaks-msg
+	echo x >f
+	git add f
+	run git commit -qm "token $ghp"
+	[ "$status" -ne 0 ]
+}
+
+@test "staged passes a term on a personal Mac" {
+	personal
+	hook gitleaks-staged
+	run commit f Initech
+	[ "$status" -eq 0 ]
+}
+
+@test "staged refuses a secret on a personal Mac" {
+	personal
+	hook gitleaks-staged
+	run commit f "$ghp"
+	[ "$status" -ne 0 ]
+}
+
+@test "push passes a term on a personal Mac" {
+	personal
+	hook gitleaks-push
+	commit f Initech
+	run git push -q origin HEAD:main
+	[ "$status" -eq 0 ]
+}
+
+@test "push refuses a secret on a personal Mac" {
+	personal
+	hook gitleaks-push
+	commit f "$ghp"
+	run git push -q origin HEAD:main
 	[ "$status" -ne 0 ]
 }
 

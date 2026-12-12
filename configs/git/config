@@ -129,18 +129,23 @@
 	insteadOf = ssh://git@github.com/
 
 # The work-term guard, gitleaks, in every repo: refuses a commit or push that
-# names a term on its private list or holds a secret
-# (~/.config/gitleaks/work.toml, which extends default.toml's built-in secret
-# rules). config-work switches it off in work repos (see the includeIf rules
-# below), and gitleaks-off in dotclaude, sprint-demos and dotmac.
-# bin/gitleaks-hooks.bats tests these hooks.
+# holds a secret. On a work Mac, it also refuses one that names a term on the
+# private work list. Each hook picks its rules file. Only a work Mac has
+# ~/.config/git/config-work. There, the hooks use ~/.config/gitleaks/work.toml,
+# the work terms plus default.toml's rules. If work.toml is missing, gitleaks
+# fails and git refuses. Any other Mac uses ~/.config/gitleaks/default.toml,
+# gitleaks' built-in secret rules. config-work switches the guard off in work
+# repos (see the includeIf rules below), and gitleaks-off in dotclaude,
+# sprint-demos and dotmac. bin/gitleaks-hooks.bats tests these hooks.
 [hook "gitleaks-msg"]
 	event = commit-msg
-	command = /opt/homebrew/bin/gitleaks dir --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/work.toml
+	command = "rules=default; [ -e ~/.config/git/config-work ] && rules=work; \
+/opt/homebrew/bin/gitleaks dir --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/\"$rules\".toml"
 
 [hook "gitleaks-staged"]
 	event = pre-commit
-	command = /opt/homebrew/bin/gitleaks git --staged --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/work.toml
+	command = "rules=default; [ -e ~/.config/git/config-work ] && rules=work; \
+/opt/homebrew/bin/gitleaks git --staged --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/\"$rules\".toml"
 
 # Each pushed commit the remote lacks, as .lefthook/pre-push/gitleaks.sh does
 # (its comments say why each part is there), and their messages, which
@@ -148,16 +153,17 @@
 # hook. It ends in `:` because git appends "$@" to the command.
 [hook "gitleaks-push"]
 	event = pre-push
-	command = "not=; case $1 in '' | *[[:space:]]* | *[][*?\\\\]*) ;; \
+	command = "rules=default; [ -e ~/.config/git/config-work ] && rules=work; \
+not=; case $1 in '' | *[[:space:]]* | *[][*?\\\\]*) ;; \
 *) git remote | grep -qxF -- \"$1\" && not=\" --not --remotes=$1\" ;; esac; \
 while read -r _ sha _ _; do \
 case $sha in *[!0]*) ;; *) continue ;; esac; \
 git rev-parse -q --verify \"$sha^{commit}\" >/dev/null || \
 { echo \"gitleaks-push: $sha is not a commit, and gitleaks scans only commits\" >&2; exit 1; }; \
-/opt/homebrew/bin/gitleaks git --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/work.toml \
+/opt/homebrew/bin/gitleaks git --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/\"$rules\".toml \
 --log-opts=\"--no-color --no-ext-diff --no-textconv --root --diff-merges=first-parent $sha$not\" || exit 1; \
 msgs=$(git log --no-show-signature --format=%B $sha$not) || exit 1; \
-printf '%s' \"$msgs\" | /opt/homebrew/bin/gitleaks stdin --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/work.toml || exit 1; \
+printf '%s' \"$msgs\" | /opt/homebrew/bin/gitleaks stdin --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/\"$rules\".toml || exit 1; \
 done; :"
 
 # The personal-details guard, angerona, in every repo: refuses a push that

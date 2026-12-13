@@ -1,0 +1,32 @@
+# Activation steps that run on each switch, after home-manager links the new files:
+#   lefthook: `lefthook install` in the nixfiles clone, so the clone runs the hooks of lefthook.yml.
+#   dotagents: `npx @sentry/dotagents --user install`, so the skills of ~/.agents/agents.toml are installed.
+# A failure fails the switch. A missing clone fails the switch too.
+# A fresh Mac clones nixhosts and nixfiles before its first switch, and that switch needs the network.
+#
+# The activation PATH holds only home-manager's own tools, because home.emptyActivationPath
+# is true from stateVersion 22.11 on. lefthook calls git, and npx needs node.
+# Each step sets PATH and cd in a subshell, so the change does not leak into later steps.
+#
+# Sources, all in nix-community/home-manager at release-26.11:
+#   home.activation, home.emptyActivationPath: modules/home-environment.nix.
+#   run: lib/bash/home-manager.sh.
+{ lib, ... }:
+{
+  home.activation = {
+    lefthook = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      (
+        cd "$HOME/Developer/LRNZ09/nixfiles"
+        export PATH="/opt/homebrew/bin:$PATH"
+        run /opt/homebrew/bin/lefthook install
+      )
+    '';
+
+    dotagents = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      (
+        export PATH="$HOME/.proto/shims:/opt/homebrew/bin:$PATH"
+        run npx --yes @sentry/dotagents@3.5.0 --user install
+      )
+    '';
+  };
+}

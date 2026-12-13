@@ -3,6 +3,7 @@
 # This module sets no home.stateVersion. Each Host file sets it.
 {
   imports = [
+    ./activation.nix
     ./fish.nix
     ./ghostty.nix
     ./git.nix

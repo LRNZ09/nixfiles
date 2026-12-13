@@ -1,14 +1,16 @@
 # The old Mac's settings that the record left out, set back to their factory
-# values. nixfiles' modules/macos.nix and defaults.fish hold the settings I
-# keep. This file deletes the keys for the other settings the old Mac had
-# changed, and macOS then uses its factory value for each one.
+# values. nixfiles holds the settings I keep: modules/macos.nix, and
+# home/lorenzo.nix for the four -currentHost ones. This file deletes the keys
+# for the other settings the old Mac had changed, and macOS then uses its
+# factory value for each one.
 #
 # Opt-in: run it only on a Mac that is already set up, and only after I say
-# OK. Run it before defaults.fish, with Mail, Calendar, Music and Messages
-# quit, or they may write their old values back when they quit:
+# OK. Quit Mail, Calendar, Music and Messages first, or they may write their
+# old values back when they quit:
 #   fish configs/macos/reset.fish
 # The last four lines restart the Dock, Finder, the menu bar and Control
-# Center. Then log out and back in once: the keyboard settings need it.
+# Center. Then switch nixfiles again, and log out and back in once: the
+# keyboard settings need it.
 #
 # Mail's lines need Full Disk Access for the terminal, as a nixfiles switch does.
 # Safari has no line here, because the record keeps all its settings.

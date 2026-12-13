@@ -75,15 +75,9 @@ On a fresh Mac, in order. Every step is idempotent except the links, which never
    npx @sentry/dotagents --user install
    ```
 
-7. The macOS settings. On a Mac set up with nixfiles, the switch writes them from nixfiles' `modules/macos.nix` and turns the firewall on. nix-darwin cannot write the four per-host (`-currentHost`) keys, so `defaults.fish` writes only those. Run it once, after the switch:
+7. The macOS settings. On a Mac set up with nixfiles, the switch writes all of them and turns the firewall on. nix-darwin writes the settings in nixfiles' `modules/macos.nix`. It cannot write the four per-host (`-currentHost`) keys, so home-manager writes those, from `targets.darwin.currentHostDefaults` in nixfiles' `home/lorenzo.nix`. The switch restarts only the Dock. After the first switch, log out and back in once, so the keyboard and menu bar settings take effect. `bin/doctor` does not check these settings.
 
-   ```fish
-   fish configs/macos/defaults.fish
-   ```
-
-   Its last lines restart the menu bar and Control Center. Then log out and back in once, because the keyboard line takes effect only after a new login. `bin/doctor` does not check these settings.
-
-   On a Mac that is already set up, `fish configs/macos/reset.fish` can run first. It is opt-in. Quit Mail, Calendar, Music and Messages before you run it, because they overwrite their settings when they quit. Mail keeps its settings in a sandboxed folder, so the terminal needs Full Disk Access (System Settings > Privacy & Security) for Mail's lines. It sets most of the old Mac's settings that the record left out back to their factory values. Its comments list the rest, to change by hand.
+   On a Mac that is already set up, `fish configs/macos/reset.fish` is the opt-in reset. Quit Mail, Calendar, Music and Messages before you run it, because they overwrite their settings when they quit. Mail keeps its settings in a sandboxed folder, so the terminal needs Full Disk Access (System Settings > Privacy & Security) for Mail's lines. It sets most of the old Mac's settings that the record left out back to their factory values. Its comments list the rest, to change by hand. Then switch again, and log out and back in once.
 
 8. Verify:
 

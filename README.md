@@ -24,13 +24,13 @@ On a Mac set up with nixfiles, home-manager makes the six links and writes the G
 - **configs/ghostty** — four settings, plus an optional per-machine include.
 - **configs/proto** — the global record, `.prototools`, nine pins — every toolchain this record owns. The 2.3 GB store itself stays outside the repo, at `~/.proto`.
 - **configs/agents** — `agents.toml`, the `@sentry/dotagents` user-scope record, and `AGENTS.md`, the global instructions and memory index that Claude Code and Pi both load (dotagents has no instruction-file support, so it makes neither link: [INSTALL.md](INSTALL.md) step 3 does). The lock and the installed skills stay in `~/.agents`; the directory's README says why, and what not to run there.
-- **configs/macos**: `defaults.fish`, the four per-host (`-currentHost`) settings that nix-darwin cannot write, and `reset.fish`, the opt-in reset of the settings I turned down. See [INSTALL.md](INSTALL.md) step 7.
+- **configs/macos**: `reset.fish`, the opt-in reset of the settings I turned down. A nixfiles switch writes the settings I keep: nix-darwin most of them, home-manager the four per-host (`-currentHost`) ones. See [INSTALL.md](INSTALL.md) step 7.
 
 Deliberately not managed: **zed**, whose settings-sync extensions are in flight and would compete with anything versioned here; **opencode**, which has no binary installed anywhere on this machine — dotagents still writes its MCP config under `~/.config/opencode`, because the agents record keeps it as a target, but nothing there is managed here; **gh**, whose entire payload is `git_protocol: https` plus one alias; and **micro**, whose payload is literally `{}`.
 
 ## A fresh machine
 
-The commands are in [INSTALL.md](INSTALL.md): the prerequisites, `chmod 700` and `lefthook install`, the six links and the ghostty include, the toolchains, fisher and the login shell, the skills, the macOS per-host settings, and `bin/doctor` to verify. Eight steps, run once per machine. On a Mac set up with nixfiles, the switch makes the links and writes the other macOS settings.
+The commands are in [INSTALL.md](INSTALL.md): the prerequisites, `chmod 700` and `lefthook install`, the six links and the ghostty include, the toolchains, fisher and the login shell, the skills, the opt-in macOS reset, and `bin/doctor` to verify. Eight steps, run once per machine. On a Mac set up with nixfiles, the switch makes the links and writes every macOS setting.
 
 `bin/doctor` is the part that runs again — see "The hazard of a linked directory" below for why it exists.
 

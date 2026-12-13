@@ -1,33 +1,5 @@
 .DS_Store
 
-# .remember/ follows the link into the tree. Every annotation in this file sits
-# on its own line: gitignore honours # only at the start of a line, so a
-# trailing comment becomes part of the pattern and silently disables it.
-/configs/git/.remember/
-
-# fish: the record is what I wrote. The other 94 entries are not — fisher
-# owns 84, fish_plugins is the declaration behind those, six are other tools'
-# output, three are OrbStack completion symlinks, and one is a machine-local
-# function.
-#
-# The two directory re-includes must stay below /configs/fish/*: a file cannot
-# be re-included once a parent directory is excluded. Measured — hoisted above
-# it, only config.fish and fish_plugins stage, and the other four vanish
-# silently.
-/configs/fish/*
-!/configs/fish/config.fish
-!/configs/fish/fish_plugins
-!/configs/fish/conf.d/
-!/configs/fish/functions/
-/configs/fish/conf.d/*
-!/configs/fish/conf.d/android.fish
-!/configs/fish/conf.d/proto.fish
-!/configs/fish/conf.d/rustup.fish
-!/configs/fish/conf.d/todo.fish
-!/configs/fish/conf.d/nix.fish
-/configs/fish/functions/*
-!/configs/fish/functions/gfu.fish
-
 # proto writes .protolock next to any .prototools it treats as local, so a
 # stray proto run inside this directory drops one here. The record is the
 # pins; the lockfile is inert at global scope and is not tracked.

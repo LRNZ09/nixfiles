@@ -47,8 +47,6 @@
       "fd"
       # Play, record, convert, and stream select audio and video codecs
       "ffmpeg"
-      # User-friendly command-line shell for UNIX-like operating systems
-      "fish"
       # Infamous electronic fortune-cookie generator
       "fortune"
       # GitHub command-line tool

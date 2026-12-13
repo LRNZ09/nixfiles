@@ -155,6 +155,8 @@
       "proxyman"
       # Control your tools with a few keystrokes
       "raycast"
+      # Terminal multiplexer with persistent sessions
+      "rex-app"
       # Tool that provides consistent, highly configurable symbols for apps
       "sf-symbols"
       # Team communication and collaboration software

@@ -25,6 +25,7 @@
       imports = [
         ./modules/macos.nix
         ./modules/homebrew.nix
+        ./modules/shells.nix
       ];
     };
     homeModules.default = ./home;

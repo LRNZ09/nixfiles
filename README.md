@@ -1,60 +1,61 @@
-# dotconfigs
+# nixfiles
 
-The configuration this machine's tools actually read. It lives under `configs/`, one directory per tool, and each tool finds it at its own default path, which is a symlink into this repo:
-
-```text
-~/.config/git          →  <this clone>/configs/git
-~/.config/fish         →  <this clone>/configs/fish
-~/.proto/.prototools   →  <this clone>/configs/proto/.prototools
-~/.agents/agents.toml  →  <this clone>/configs/agents/agents.toml
-~/.claude/AGENTS.md    →  <this clone>/configs/agents/AGENTS.md
-~/.pi/agent/AGENTS.md  →  <this clone>/configs/agents/AGENTS.md
-```
-
-proto and agents are the two tools whose paths are not under `~/.config`, because neither proto nor dotagents reads `XDG_CONFIG_HOME`, and the two whose links are on a file rather than a directory: proto's 2.3 GB store and dotagents' installed skills are the directories.
-
-Ghostty is the exception. Its winning config path on macOS is `~/Library/Application Support/com.mitchellh.ghostty/config`, which no symlink under `~/.config` can outrank, so it gets a one-line `config-file` include at `~/.config/ghostty/config.ghostty`, naming `configs/ghostty/config.ghostty` here.
-
-On a Mac set up with nixfiles, home-manager makes the six links and writes the Ghostty include. Each link is then a chain through the Nix store that ends in this clone, and `bin/doctor` accepts that.
+Shared nix-darwin and home-manager modules for the owner's Macs, and the owner's own tool configuration. Nothing private is in this repo. [GLOSSARY.md](GLOSSARY.md) defines the terms, and [docs/adr/](docs/adr/) records the main decisions.
 
 ## What is here
 
-- **configs/git** — the global config, its two per-machine examples, and `ignore`, which is git's own default global excludes path.
-- **configs/fish** — the hand-written configuration only: `config.fish`, `fish_plugins`, five files under `conf.d/` and one function. Everything fisher or a tool generated is ignored on purpose — `fish_plugins` is the record, and those 84 plugin files are its build output. `fisher update` installs every plugin it lists — [INSTALL.md](INSTALL.md) step 5.
-- **configs/ghostty** — four settings, plus an optional per-machine include.
-- **configs/proto** — the global record, `.prototools`, nine pins — every toolchain this record owns. The 2.3 GB store itself stays outside the repo, at `~/.proto`.
-- **configs/agents** — `agents.toml`, the `@sentry/dotagents` user-scope record, and `AGENTS.md`, the global instructions and memory index that Claude Code and Pi both load (dotagents has no instruction-file support, so it makes neither link: [INSTALL.md](INSTALL.md) step 3 does). The lock and the installed skills stay in `~/.agents`; the directory's README says why, and what not to run there.
-- **configs/macos**: `reset.fish`, the opt-in reset of the settings I turned down. A nixfiles switch writes the settings I keep: nix-darwin most of them, home-manager the four per-host (`-currentHost`) ones. See [INSTALL.md](INSTALL.md) step 7.
+- `modules/`: `darwinModules.default`, the macOS settings and the Homebrew list for every Mac.
+- `home/`: `homeModules.default`, the home-manager settings for fish, git, Ghostty and the `-currentHost` macOS settings, the **Live links**, and the activation steps.
+- `configs/`: the files that the Live links point to (`agents/`, `proto/`), and `macos/reset.fish`, an opt-in reset of the macOS settings that the record leaves out.
+- `checks/guard.nix`: a flake check for the git hooks of the **Work-term guard**.
+- `bin/settings-drift`: lists each macOS setting whose value on this Mac differs from the record.
 
-Deliberately not managed: **zed**, whose settings-sync extensions are in flight and would compete with anything versioned here; **opencode**, which has no binary installed anywhere on this machine — dotagents still writes its MCP config under `~/.config/opencode`, because the agents record keeps it as a target, but nothing there is managed here; **gh**, whose entire payload is `git_protocol: https` plus one alias; and **micro**, whose payload is literally `{}`.
+## Use it from a private flake
 
-## A fresh machine
+This flake builds no system itself. A private flake takes it as an input, adds a **Host** file for each Mac, and uses the nixpkgs, nix-darwin and home-manager inputs of this flake:
 
-The commands are in [INSTALL.md](INSTALL.md): the prerequisites, `chmod 700` and `lefthook install`, the six links and the ghostty include, the toolchains, fisher and the login shell, the skills, the opt-in macOS reset, and `bin/doctor` to verify. Eight steps, run once per machine. On a Mac set up with nixfiles, the switch makes the links and writes every macOS setting.
+```nix
+{
+  inputs.nixfiles.url = "github:LRNZ09/nixfiles";
 
-`bin/doctor` is the part that runs again — see "The hazard of a linked directory" below for why it exists.
+  outputs = { nixfiles, ... }: {
+    darwinConfigurations."<host>" = nixfiles.inputs.nix-darwin.lib.darwinSystem {
+      modules = [
+        nixfiles.darwinModules.default
+        nixfiles.inputs.home-manager.darwinModules.home-manager
+        ./hosts/<host>.nix
+        { home-manager.users."<user>".imports = [ nixfiles.homeModules.default ./hosts/<host>-home.nix ]; }
+      ];
+    };
+  };
+}
+```
 
-## Per-machine settings
+The Host files set what this flake leaves open, such as `nixpkgs.hostPlatform`, `system.primaryUser`, `system.stateVersion`, `home.stateVersion`, the git identity in `~/.config/git/config-local` (and `config-work` on a **Work Mac**), and the Homebrew entries of that Mac.
 
-- **git** — `configs/git/config-local`, untracked, holds the name, email and signing key. Copy it from `configs/git/config-local.example`. Work identity goes in `configs/git/config-work`. It loads inside `~/Developer/work/`, and in any folder that `config-local` adds a rule for, and there it overrides `config-local`. For that to match, the folder must be real all the way down and the repos must physically live inside it.
-- **fish** — any new `conf.d/*.fish` file is machine-local by default: the allow-list in `.gitignore` ignores everything under `configs/fish/` it does not name. Such a file is invisible to a bare `git status` — not even as untracked — so `git status --ignored configs/fish` is how to find one, and a `.gitignore` negation is how to promote it into the record.
-- **ghostty** — `~/.config/ghostty/local.ghostty`. The repo's config ends with an optional include of it, so a machine without one loads nothing and says nothing.
-- **proto** — per-project pins belong in that project's own `.prototools`; the record here, `configs/proto/.prototools`, is only the global fallback proto uses when no project pin applies.
+`nixfiles.gitleaks` is the gitleaks that the hooks of the guard run. The default is the Homebrew one, `/opt/homebrew/bin/gitleaks`.
 
-## The hazard of a linked directory
+A normal switch builds the pushed nixfiles. To try a change before you push it, a **Trial switch** adds `--override-input nixfiles` for the local clone.
 
-`~/.config/git` and `~/.config/fish` are symlinks **into this repo**, so anything that writes through them writes here. In particular, `rm -rf ~/.config/fish/` — with the trailing slash — follows the link and empties this repo's `configs/fish/` directory. `git restore` brings back the six tracked files; the other 94 need `fisher update` (which needs network), a tool regenerating its own completions, or OrbStack running again — except the machine-local files, which nothing regenerates.
+## The clone
 
-`bin/doctor` exists because link integrity is the one invariant git cannot express: this repo can be pristine while `~/.config` points somewhere else, and for git and fish a severed link is completely silent. It is a `bats` suite — `bin/doctor.bats`, one named test per assertion, each carrying the measurement that put it there — behind a wrapper that fixes the flags.
+The Live links point into the clone, so the clone must be at `~/Developer/LRNZ09/nixfiles`:
 
-proto's link is on a file, not a directory, so no `rm -rf` can empty a directory through it — the 2.3 GB store it points into is unaffected. But a severed link is silent in its own way: proto reports zero config files and reverts to built-in defaults, including turning telemetry back on, with nothing to warn you. That is what `bin/doctor` catches.
+- `~/.claude/AGENTS.md` and `~/.pi/agent/AGENTS.md`: `configs/agents/AGENTS.md`
+- `~/.agents/agents.toml`: `configs/agents/agents.toml`
+- `~/.proto/.prototools`: `configs/proto/.prototools`
 
-## Secret scanning
+An edit to these files takes effect at once, with no switch. Each switch also runs `lefthook install` in the clone, so clone this repo before the first switch of a new Mac.
 
-`lefthook` runs `gitleaks` over staged changes before every commit, and again at `pre-push` over every pushed commit the remote lacks — which covers the commits no `pre-commit` saw: cherry-picks, rebases, merges, and anything committed with the hooks off. Both need `lefthook install` in this clone, which `bin/doctor` asserts, because a clone without it is silently unprotected until CI flags a push, by which time the commit is public. `.github/workflows/gitleaks.yml` re-scans the full history on every push, as the backstop `--no-verify` cannot bypass. Rules live in `.gitleaks.toml`, which flags any committed email address that is not a GitHub noreply.
+## Checks
 
-## Why any of this
+```sh
+nix flake check
+npx --yes markdownlint-cli2@0.23.3 "**/*.md"
+```
 
-The [design document][design] carries the eight mechanisms that were priced, the five silent failure modes that killed the runner-up, the destruction accounting, and the record of the migration itself.
+`nix flake check` builds `checks.<system>.guard`. It renders `home/git.nix` and runs `bin/gitleaks-hooks.bats` on the result. lefthook runs gitleaks and markdownlint before each commit, and gitleaks before each push.
 
-[design]: docs/superpowers/specs/2026-08-21-dotconfigs-migration-design.md
+## License
+
+MIT. See [LICENSE](LICENSE).

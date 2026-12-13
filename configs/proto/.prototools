@@ -1,5 +1,6 @@
-# proto's global record. Reached through a symlink at $PROTO_HOME/.prototools,
-# so proto edits this file directly and a `proto pin` shows up in git status.
+# proto's global record. Reached through a Live link at ~/.proto/.prototools
+# (home/live-links.nix), so proto edits this file directly and a `proto pin`
+# shows up in git status.
 # The store itself — 2.3 GB of toolchains — stays outside this repo.
 
 bun = "1.3.14"

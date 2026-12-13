@@ -1,5 +1,5 @@
 # The @sentry/dotagents user-scope record. ~/.agents/agents.toml is a link to
-# this file (INSTALL.md step 3), and dotagents writes through it in place, so a
+# this file (home/live-links.nix), and dotagents writes through it in place, so a
 # `dotagents add`, `remove`, `trust` or `mcp` change arrives here as an unstaged
 # modification. agents.lock and skills/ stay in ~/.agents — see README.md.
 

@@ -4,7 +4,8 @@
 #
 # Option sources, all in nix-community/home-manager at release-26.11:
 #   programs.git (settings, ignores, includes): modules/programs/git.nix.
-#   The includes render after the settings, so an include can switch a hook below off.
+#   The includes render after all the settings. An include switches a hook off with
+#   hook.<name>.enabled, which works wherever it renders.
 { config, lib, ... }:
 let
   inherit (config.nixfiles) gitleaks;
@@ -114,8 +115,8 @@ in
           "/opt/homebrew/bin/git-credential-oauth"
         ];
 
-        # GitHub HTTPS auth via gh's token. `!gh` (not an absolute path) keeps this
-        # portable — gh is on $PATH via Homebrew (macOS) and Linuxbrew. The empty
+        # GitHub HTTPS auth via gh's token. Full path, as for git-credential-oauth: an
+        # app started from the Dock gets a PATH without /opt/homebrew/bin. The empty
         # `helper` first clears the inherited keychain helper so gh wins for this host.
         "https://github.com".helper = [
           ""
@@ -192,7 +193,7 @@ in
 
         # The personal-details guard, angerona, in every repo: refuses a push that
         # names me (my emails on a public remote; my home path, login or machine name
-        # anywhere). `angerona setup` writes this block and `angerona doctor` checks
+        # anywhere). home-manager writes this block, and `angerona doctor` checks
         # the value. Without angerona on the hook's PATH, every push is refused.
         angerona = {
           event = "pre-push";

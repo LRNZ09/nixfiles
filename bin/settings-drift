@@ -76,7 +76,7 @@ test (count $imports) -eq 0; and echo "settings-drift: no home-manager -currentH
 set -l n 0
 for line in $imports
     # The line ends in "<domain> <plist>".
-    # shortcut: a domain in shell quotes or a key with XML escapes is not decoded; none in home/macos.nix or the private flake's Host file today.
+    # shortcut: a domain in shell quotes or a key with XML escapes is not decoded; none in home/macos.nix today, and a Host file must not add one.
     set -l words (string split ' ' -- $line)
     for key in (plutil -convert xml1 -o - $words[-1] | awk -F '</?key>' '/^\t<key>/ { print $2 }')
         set n (math $n + 1)

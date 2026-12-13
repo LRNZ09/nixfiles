@@ -15,9 +15,8 @@
 
       # Optional per-machine overrides. The ? prefix makes a missing target exit 0
       # with no diagnostic, while a present one still loads and still wins on
-      # precedence. This is the one place the ? form is correct: a stub that
-      # includes *this* file bare would fail loudly on a broken link instead of
-      # silently reverting to Application Support.
+      # precedence. The config file itself must stay loadable even when
+      # local.ghostty is absent.
       config-file = "?~/.config/ghostty/local.ghostty";
     };
   };

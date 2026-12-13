@@ -18,7 +18,7 @@ setup() {
 	printf '[extend]\nuseDefault = true\n' >"$HOME/.config/gitleaks/default.toml"
 	printf '[extend]\npath = "%s"\n\n[[rules]]\nid = "term-1"\ndescription = "Initech"\nregex = "(?i)\\\\QInitech\\\\E"\n' \
 		"$HOME/.config/gitleaks/default.toml" >"$HOME/.config/gitleaks/work.toml"
-	# In two pieces, so dotconfigs' own gitleaks doesn't flag this file.
+	# In two pieces, so nixfiles' own gitleaks doesn't flag this file.
 	ghp="ghp_""aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5"
 
 	git init -q --bare "$BATS_TEST_TMPDIR/remote.git"

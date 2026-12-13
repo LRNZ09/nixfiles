@@ -6,7 +6,8 @@
 #
 # The activation PATH holds only home-manager's own tools, because home.emptyActivationPath
 # is true from stateVersion 22.11 on. lefthook calls git, and npx needs node.
-# Each step sets PATH and cd in a subshell, so the change does not leak into later steps.
+# Each step runs in a subshell, so its PATH (and lefthook's cd) does not leak into later steps.
+# dotagents' PATH also holds /opt/homebrew/bin, because proto's shims run Homebrew's proto.
 #
 # Sources, all in nix-community/home-manager at release-26.11:
 #   home.activation, home.emptyActivationPath: modules/home-environment.nix.

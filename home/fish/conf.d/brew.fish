@@ -27,4 +27,14 @@ if command --query brew
             /usr/sbin \
             /sbin
     end
+
+    # Local, not from fish-brew: Nix's fish does not read Homebrew's vendor completions,
+    # as Homebrew's own fish did. They go before the generated ones, as in Homebrew's fish.
+    set --local __brew_completions {$__brew_prefix}/share/fish/vendor_completions.d
+    if test -d $__brew_completions; and not contains -- $__brew_completions $fish_complete_path
+        set --global fish_complete_path \
+            (string match --invert -- '*generated_completions*' $fish_complete_path) \
+            $__brew_completions \
+            (string match -- '*generated_completions*' $fish_complete_path)
+    end
 end

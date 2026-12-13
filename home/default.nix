@@ -4,6 +4,7 @@
 {
   imports = [
     ./fish.nix
+    ./ghostty.nix
     ./git.nix
     ./live-links.nix
     ./macos.nix

@@ -3,6 +3,7 @@
 # This module sets no home.stateVersion. Each Host file sets it.
 {
   imports = [
+    ./fish.nix
     ./git.nix
     ./live-links.nix
     ./macos.nix

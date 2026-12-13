@@ -1,7 +1,5 @@
-# Nix, with nix-darwin's profiles first on PATH, in the order nix-darwin gives
-# zsh and bash. It has the same name as the file the Nix installer puts in
-# Homebrew fish's conf.d (/opt/homebrew/etc/fish/conf.d/nix.fish), so fish runs
-# this one instead. On a Mac without Nix it does nothing.
+# Orders the nix folders on PATH for Nix's fish: nix-darwin's profiles first, in
+# the order nix-darwin gives zsh and bash. On a Mac without Nix it does nothing.
 test -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish; or return
 source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
 

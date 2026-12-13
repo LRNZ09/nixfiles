@@ -10,7 +10,7 @@ On a fresh Mac, in order. Every step is idempotent except the links, which never
    cd ~/Developer/LRNZ09/dotconfigs
    ```
 
-   `bats-core` is what `bin/doctor` runs on; `jq` is what it reads proto's manifests with. Both are in the [brewfile][brewfile] too, so a machine built from that already has them.
+   `bats-core` is what `bin/doctor` runs on; `jq` is what it reads proto's manifests with. nixfiles' Homebrew list names all five too, so its switch keeps them. Still run the `brew install` line: step 2 needs lefthook, and on a new Mac the switch comes after this step.
 
 2. The clone's own settings. Git carries neither, so each clone needs them once. Run them from the repo root, where step 1 left you:
 
@@ -18,6 +18,8 @@ On a fresh Mac, in order. Every step is idempotent except the links, which never
    - `lefthook install` — so gitleaks scans each commit and each push here, not only in CI once the push is public.
 
 3. The six links and the ghostty include. `git` goes last on purpose: from the moment anything displaces `~/.config/git` until the link lands there is no global git config at all, so that window is kept to one command.
+
+   On a Mac set up with nixfiles, the switch makes the six links and writes the ghostty include (home-manager, in nixfiles' `home/lorenzo.nix`), so skip this block. Each of those links is a chain through the Nix store that ends in this clone, and `bin/doctor` accepts that. The rest of this step still applies.
 
    ```sh
    mkdir -p ~/.config ~/.config/ghostty ~/.proto ~/.agents ~/.claude ~/.pi/agent
@@ -73,15 +75,15 @@ On a fresh Mac, in order. Every step is idempotent except the links, which never
    npx @sentry/dotagents --user install
    ```
 
-7. The macOS settings. Quit Safari, Mail, Calendar and Music first, because they overwrite their settings when they quit. Run it in fish: two of its lines use fish quoting.
+7. The macOS settings. On a Mac set up with nixfiles, the switch writes them from nixfiles' `modules/macos.nix` and turns the firewall on. nix-darwin cannot write the four per-host (`-currentHost`) keys, so `defaults.fish` writes only those. Run it once, after the switch:
 
    ```fish
    fish configs/macos/defaults.fish
    ```
 
-   It asks for your password once, for the line that turns the firewall on. Its last lines restart the Dock, Finder and the menu bar. Then log out and back in once, because the keyboard, quote and language settings take effect only after a new login. Safari and Mail keep their settings in sandboxed folders, so the terminal needs Full Disk Access (System Settings > Privacy & Security), or their lines fail with "Could not write domain". `bin/doctor` does not check these settings.
+   Its last lines restart the menu bar and Control Center. Then log out and back in once, because the keyboard line takes effect only after a new login. `bin/doctor` does not check these settings.
 
-   On a Mac that is already set up, `fish configs/macos/reset.fish` can run first. It is opt-in. Quit Messages too before you run it. It sets most of the old Mac's settings that the record left out back to their factory values. Its comments list the rest, to change by hand.
+   On a Mac that is already set up, `fish configs/macos/reset.fish` can run first. It is opt-in. Quit Mail, Calendar, Music and Messages before you run it, because they overwrite their settings when they quit. Mail keeps its settings in a sandboxed folder, so the terminal needs Full Disk Access (System Settings > Privacy & Security) for Mail's lines. It sets most of the old Mac's settings that the record left out back to their factory values. Its comments list the rest, to change by hand.
 
 8. Verify:
 
@@ -98,5 +100,3 @@ On a fresh Mac, in order. Every step is idempotent except the links, which never
 - On a machine where dotagents already ran, `~/.agents/agents.toml` is a regular file and `ln -s` refuses too. Move it aside the same way: `mv ~/.agents/agents.toml ~/agents.toml.bak`.
 - `~/.config/git` and `~/.config/fish` are links **into this repo**, so `rm -rf ~/.config/fish/` — with the trailing slash — follows the link and empties `configs/fish/` here. See "The hazard of a linked directory" in the [README](README.md).
 - There used to be a 714-line `bin/install` doing all of the above. It was built for a provisioner that no longer exists; step 3 less its agents link, plus step 2, is what it did.
-
-[brewfile]: https://github.com/LRNZ09/brewfile

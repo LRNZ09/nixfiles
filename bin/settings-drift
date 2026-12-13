@@ -1,0 +1,124 @@
+#!/usr/bin/env fish
+# Lists each macOS setting that a switch writes whose value on this Mac differs
+# from the record: the nix-darwin settings (modules/macos.nix) and home-manager's
+# -currentHost settings (home/lorenzo.nix). Run it before a switch: the switch
+# writes the record's value back. To keep a hand change, put its value in the
+# record. It only reads; it changes nothing.
+#
+# Usage: settings-drift [activate-script]
+# The default is the switched system's script, /run/current-system/activate.
+# To check a build before you switch it, give the build's script, such as
+# ./result/activate after darwin-rebuild build. The home-manager generation
+# comes from the same script.
+# A line for a -currentHost setting starts with -currentHost.
+# Exit status: 0 when nothing differs, 1 when something differs, 2 on an error.
+
+set -l activate /run/current-system/activate
+set -q argv[1]; and set activate $argv[1]
+if not test -r $activate
+    echo "settings-drift: cannot read $activate" >&2
+    exit 2
+end
+
+set -l work (mktemp -d -t settings-drift)
+function __settings_drift_cleanup --on-event fish_exit --inherit-variable work
+    command rm -rf -- $work
+end
+
+# Each setting is a line "... -- defaults write <domain> <key> '<?xml ...", then
+# the XML value over several lines, ending with a line that ends in a quote.
+# awk writes one numbered file per setting: line 1 domain, line 2 key, then the XML.
+awk -v dir=$work '
+    /-- defaults write / && /\x27<\?xml/ {
+        n++
+        rest = substr($0, index($0, "-- defaults write ") + 18)
+        domain = substr(rest, 1, index(rest, " ") - 1)
+        rest = substr(rest, length(domain) + 2)
+        # A key with spaces comes in single quotes, such as Calendar keys.
+        if (substr(rest, 1, 1) == "\x27") {
+            key = substr(rest, 2, index(substr(rest, 2), "\x27") - 1)
+            rest = substr(rest, length(key) + 4)
+        } else {
+            key = substr(rest, 1, index(rest, " ") - 1)
+            rest = substr(rest, length(key) + 2)
+        }
+        f = sprintf("%s/%04d", dir, n)
+        print domain > f
+        print key >> f
+        print substr(rest, index(rest, "\x27") + 1) >> f
+        inxml = 1
+        next
+    }
+    inxml {
+        line = $0
+        if (line ~ /\x27$/) { sub(/\x27$/, "", line); inxml = 0 }
+        print line >> f
+    }
+' $activate
+
+set -l found $work/*
+if test (count $found) -eq 0
+    echo "settings-drift: found no defaults write lines in $activate" >&2
+    exit 2
+end
+
+# home-manager's -currentHost settings. The system script runs the script
+# activation-<user>, which runs the home-manager generation's activate
+# (nix-darwin/default.nix in home-manager). That one runs
+# "defaults -currentHost import <domain> <plist>" once per domain
+# (modules/targets/darwin/user-defaults/default.nix). Each key of each plist
+# gets one file in the same form, named h<n>, so the loop below tells them apart.
+set -l hm (grep -o "/nix/store/[a-z0-9]*-activation-$USER" $activate | head -n 1)
+test -n "$hm"; and set hm (grep -o '/nix/store/[^ ]*-home-manager-generation/activate' $hm)
+set -l imports
+test -n "$hm"; and set imports (grep -- '/usr/bin/defaults -currentHost import ' $hm)
+test (count $imports) -eq 0; and echo "settings-drift: no home-manager -currentHost settings in $activate, so none checked" >&2
+set -l n 0
+for line in $imports
+    # The line ends in "<domain> <plist>".
+    # shortcut: a domain in shell quotes or a key with XML escapes is not decoded; none in home/lorenzo.nix today.
+    set -l words (string split ' ' -- $line)
+    for key in (plutil -convert xml1 -o - $words[-1] | awk -F '</?key>' '/^\t<key>/ { print $2 }')
+        set n (math $n + 1)
+        set -l f (printf '%s/h%04d' $work $n)
+        printf '%s\n%s\n' $words[-2] $key >$f
+        /usr/libexec/PlistBuddy -x -c "Print :'$key'" $words[-1] >>$f
+    end
+end
+
+set -l differ 0
+set -l checked 0
+# The glob runs once, before the loop adds its own files next to these.
+for f in $work/*
+    set -l domain (sed -n 1p $f)
+    set -l key (sed -n 2p $f)
+    sed 1,2d $f >$f.record
+    set checked (math $checked + 1)
+    # -currentHost is an empty list for a nix-darwin setting, so it adds no argument.
+    set -l host
+    string match -q 'h*' -- (basename $f); and set host -currentHost
+    set -l label (string join ' ' -- $host $domain)
+
+    # A domain is a name such as -g or com.apple.dock, or a path to a plist.
+    if not defaults $host export $domain $f.mac 2>/dev/null
+        printf '%s %s: record %s, Mac: no such domain\n' $label $key (plutil -convert xml1 -o - $f.record 2>/dev/null | sed -n '/<plist/,/<\/plist>/p' | sed '1d;$d' | string trim | string join ' ')
+        set differ 1
+        continue
+    end
+    # PlistBuddy splits a key path on colons, not dots, so keys with dots work.
+    # It splits its command on spaces, so the key goes in quotes.
+    if not /usr/libexec/PlistBuddy -x -c "Print :'$key'" $f.mac >$f.now 2>/dev/null
+        printf '%s %s: record %s, Mac: not set\n' $label $key (plutil -convert xml1 -o - $f.record | sed -n '/<plist/,/<\/plist>/p' | sed '1d;$d' | string trim | string join ' ')
+        set differ 1
+        continue
+    end
+    set -l want (plutil -convert xml1 -o - $f.record | sed -n '/<plist/,/<\/plist>/p' | sed '1d;$d' | string trim | string join ' ')
+    set -l have (plutil -convert xml1 -o - $f.now | sed -n '/<plist/,/<\/plist>/p' | sed '1d;$d' | string trim | string join ' ')
+    if test "$want" != "$have"
+        printf '%s %s: record %s, Mac %s\n' $label $key "$want" "$have"
+        set differ 1
+    end
+end
+
+test $differ -eq 0; and echo "settings-drift: all $checked settings match the record"
+exit $differ

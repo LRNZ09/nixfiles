@@ -1,6 +1,6 @@
 # Native home-manager modules, with live links only where a tool writes
 
-fish, git and Ghostty are set with home-manager's own modules, not with links into a clone of hand-written files. Nix builds every config file, so a switch gives a new Mac the same setup with no hand-made links. Typed options and build checks catch a broken config before it lands. No plugin manager writes into a tracked folder. The setup uses home-manager as it is meant to be used. The cost: a change to these files needs a switch. `AGENTS.md`, `agents.toml` and `.prototools` stay **Live links** into the nixfiles clone, because a tool writes each one (memory saves, `dotagents add`, `proto pin`). A read-only store file would make those writes fail.
+fish and git are set with home-manager's own modules, not with links into a clone of hand-written files. Nix builds every config file, so a switch gives a new Mac the same setup with no hand-made links. Typed options and build checks catch a broken config before it lands. No plugin manager writes into a tracked folder. The setup uses home-manager as it is meant to be used. The cost: a change to these files needs a switch. `AGENTS.md`, `agents.toml` and `.prototools` stay **Live links** into the nixfiles clone, because a tool writes each one (memory saves, `dotagents add`, `proto pin`). A read-only store file would make those writes fail.
 
 ## Considered Options
 

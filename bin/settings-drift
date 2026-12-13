@@ -1,9 +1,9 @@
 #!/usr/bin/env fish
 # Lists each macOS setting that a switch writes whose value on this Mac differs
 # from the record: the nix-darwin settings (modules/macos.nix) and home-manager's
-# -currentHost settings (home/lorenzo.nix). Run it before a switch: the switch
-# writes the record's value back. To keep a hand change, put its value in the
-# record. It only reads; it changes nothing.
+# -currentHost settings (home/macos.nix and the private flake's Host file). Run
+# it before a switch: the switch writes the record's value back. To keep a hand
+# change, put its value in the record. It only reads; it changes nothing.
 #
 # Usage: settings-drift [activate-script]
 # The default is the switched system's script, /run/current-system/activate.
@@ -76,7 +76,7 @@ test (count $imports) -eq 0; and echo "settings-drift: no home-manager -currentH
 set -l n 0
 for line in $imports
     # The line ends in "<domain> <plist>".
-    # shortcut: a domain in shell quotes or a key with XML escapes is not decoded; none in home/lorenzo.nix today.
+    # shortcut: a domain in shell quotes or a key with XML escapes is not decoded; none in home/macos.nix or the private flake's Host file today.
     set -l words (string split ' ' -- $line)
     for key in (plutil -convert xml1 -o - $words[-1] | awk -F '</?key>' '/^\t<key>/ { print $2 }')
         set n (math $n + 1)

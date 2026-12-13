@@ -1,5 +1,5 @@
 # Homebrew entries that every Mac gets.
-# Each Mac adds its own entries in hosts/<LocalHostName>-homebrew.nix.
+# Each Mac adds its own entries in its Host file, in the private flake.
 # Option source: modules/homebrew.nix in nix-darwin/nix-darwin at nix-darwin-26.11.
 {
   homebrew = {

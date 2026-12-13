@@ -17,7 +17,8 @@
 #
 # The -currentHost lines stay here as comments only. nix-darwin has no -currentHost write
 # (open issue: https://github.com/nix-darwin/nix-darwin/issues/1721).
-# home/lorenzo.nix writes them, through home-manager's targets.darwin.currentHostDefaults.
+# home-manager writes them, through targets.darwin.currentHostDefaults.
+# home/macos.nix has the keys for every Mac. The private flake's Host file adds the keys of one Mac.
 { ... }:
 {
   system.defaults = {

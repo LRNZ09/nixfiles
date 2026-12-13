@@ -19,7 +19,7 @@ On a fresh Mac, in order. Every step is idempotent except the links, which never
 
 3. The six links and the ghostty include. `git` goes last on purpose: from the moment anything displaces `~/.config/git` until the link lands there is no global git config at all, so that window is kept to one command.
 
-   On a Mac set up with nixfiles, the switch makes the six links and writes the ghostty include (home-manager, in nixfiles' `home/lorenzo.nix`), so skip this block. Each of those links is a chain through the Nix store that ends in this clone, and `bin/doctor` accepts that. The rest of this step still applies.
+   On a Mac set up with nixfiles, the switch makes the six links and writes the ghostty include (home-manager, through nixfiles' `homeModules.default` in `home/`), so skip this block. Each of those links is a chain through the Nix store that ends in this clone, and `bin/doctor` accepts that. The rest of this step still applies.
 
    ```sh
    mkdir -p ~/.config ~/.config/ghostty ~/.proto ~/.agents ~/.claude ~/.pi/agent
@@ -75,7 +75,7 @@ On a fresh Mac, in order. Every step is idempotent except the links, which never
    npx @sentry/dotagents --user install
    ```
 
-7. The macOS settings. On a Mac set up with nixfiles, the switch writes all of them and turns the firewall on. nix-darwin writes the settings in nixfiles' `modules/macos.nix`. It cannot write the four per-host (`-currentHost`) keys, so home-manager writes those, from `targets.darwin.currentHostDefaults` in nixfiles' `home/lorenzo.nix`. The switch restarts only the Dock. After the first switch, log out and back in once, so the keyboard and menu bar settings take effect. `bin/doctor` does not check these settings.
+7. The macOS settings. On a Mac set up with nixfiles, the switch writes all of them and turns the firewall on. nix-darwin writes the settings in nixfiles' `modules/macos.nix`. It cannot write the four per-host (`-currentHost`) keys, so home-manager writes those, from `targets.darwin.currentHostDefaults` in nixfiles' `home/macos.nix` and the private flake's Host file. The switch restarts only the Dock. After the first switch, log out and back in once, so the keyboard and menu bar settings take effect. `bin/doctor` does not check these settings.
 
    On a Mac that is already set up, `fish configs/macos/reset.fish` is the opt-in reset. Quit Mail, Calendar, Music and Messages before you run it, because they overwrite their settings when they quit. Mail keeps its settings in a sandboxed folder, so the terminal needs Full Disk Access (System Settings > Privacy & Security) for Mail's lines. It sets most of the old Mac's settings that the record left out back to their factory values. Its comments list the rest, to change by hand. Then switch again, and log out and back in once.
 

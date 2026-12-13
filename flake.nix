@@ -1,11 +1,11 @@
-# Shared nix-darwin modules for the owner's Macs.
+# Shared nix-darwin and home-manager modules for the owner's Macs.
 #
 # This flake builds no system itself. A private flake takes it as an input and builds each Mac from
-# darwinModules.default, plus its own host files. It also uses this flake's nixpkgs, nix-darwin and
-# home-manager inputs, so both flakes share one set of pins.
+# darwinModules.default and homeModules.default, plus its own host files. It also uses this flake's
+# nixpkgs, nix-darwin and home-manager inputs, so both flakes share one set of pins.
 # Nix sees only files that git tracks. Run git add first.
 {
-  description = "Shared nix-darwin modules for the owner's Macs";
+  description = "Shared nix-darwin and home-manager modules for the owner's Macs";
 
   inputs = {
     # Since 26.11, nixpkgs has no -darwin channel. See doc/release-notes/rl-2611.section.md in NixOS/nixpkgs at release-26.11.
@@ -27,5 +27,6 @@
         ./modules/homebrew.nix
       ];
     };
+    homeModules.default = ./home;
   };
 }

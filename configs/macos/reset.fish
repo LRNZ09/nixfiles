@@ -1,8 +1,8 @@
 # The old Mac's settings that the record left out, set back to their factory
 # values. nixfiles holds the settings I keep: modules/macos.nix, and
-# home/lorenzo.nix for the four -currentHost ones. This file deletes the keys
-# for the other settings the old Mac had changed, and macOS then uses its
-# factory value for each one.
+# home/macos.nix plus the private flake's Host file for the four -currentHost
+# ones. This file deletes the keys for the other settings the old Mac had
+# changed, and macOS then uses its factory value for each one.
 #
 # Opt-in: run it only on a Mac that is already set up, and only after I say
 # OK. Quit Mail, Calendar, Music and Messages first, or they may write their

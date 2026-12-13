@@ -131,8 +131,6 @@
       "cloudflare-warp"
       # Web browser
       "firefox@developer-edition"
-      # Terminal emulator that uses platform-native UI and GPU acceleration
-      "ghostty"
       # Web browser
       "google-chrome"
       # Graphically shows disk usage within a file system

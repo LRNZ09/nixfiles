@@ -5,7 +5,7 @@ Shared nix-darwin and home-manager modules for the owner's Macs, and the owner's
 ## What is here
 
 - `modules/`: `darwinModules.default`, the macOS settings and the Homebrew list for every Mac.
-- `home/`: `homeModules.default`, the home-manager settings for fish, git, Ghostty and the `-currentHost` macOS settings, the **Live links**, and the activation steps.
+- `home/`: `homeModules.default`, the home-manager settings for fish, git and the `-currentHost` macOS settings, the **Live links**, and the activation steps.
 - `configs/`: the files that the Live links point to (`agents/`, `proto/`), and `macos/reset.fish`, an opt-in reset of the macOS settings that the record leaves out.
 - `checks/guard.nix`: a flake check for the git hooks of the **Work-term guard**.
 - `bin/settings-drift`: lists each macOS setting whose value on this Mac differs from the record.

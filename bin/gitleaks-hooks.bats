@@ -1,14 +1,16 @@
 #!/usr/bin/env bats
-# dotconfigs/bin/gitleaks-hooks.bats — the work-term guard's git hooks, as
-# configs/git/config defines them, run in throwaway repos. Each test copies the
-# hooks it needs into a repo of its own, under a fake HOME with a fake term
+# bin/gitleaks-hooks.bats — the work-term guard's git hooks, as the
+# home-manager git module (home/git.nix) defines them, run in throwaway repos.
+# GUARD_CONFIG names the git config that the module renders. Each test copies
+# the hooks it needs into a repo of its own, under a fake HOME with a fake term
 # list, so neither the real list nor the global git config is read. The fake
 # HOME is a work Mac (it has config-work) until a test calls personal.
 #
-# Run it with: bats bin/gitleaks-hooks.bats
+# The flake check checks/guard.nix renders the config and runs this file:
+#   nix build .#checks.aarch64-darwin.guard
 
 setup() {
-	REPO=$(cd -- "$(dirname -- "$BATS_TEST_FILENAME")/.." && pwd -P)
+	: "${GUARD_CONFIG:?set GUARD_CONFIG to the rendered git config}"
 	export HOME="$BATS_TEST_TMPDIR/my home" GIT_CONFIG_NOSYSTEM=1
 	unset XDG_CONFIG_HOME GIT_CONFIG_GLOBAL
 	mkdir -p "$HOME/.config/gitleaks" "$HOME/.config/git"
@@ -31,10 +33,10 @@ setup() {
 	git push -q origin main
 }
 
-# Copies hook $1's event and command from the record into this repo.
+# Copies hook $1's event and command from GUARD_CONFIG into this repo.
 hook() {
-	git config "hook.$1.event" "$(git config --file "$REPO/configs/git/config" "hook.$1.event")"
-	git config "hook.$1.command" "$(git config --file "$REPO/configs/git/config" "hook.$1.command")"
+	git config "hook.$1.event" "$(git config --file "$GUARD_CONFIG" "hook.$1.event")"
+	git config "hook.$1.command" "$(git config --file "$GUARD_CONFIG" "hook.$1.command")"
 }
 
 # Commits a file $1 holding the line $2.

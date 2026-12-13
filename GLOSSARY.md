@@ -11,7 +11,7 @@ The public flake: the shared modules and the owner's own tool configuration, wit
 _Avoid_: dotconfigs (its old name), public repo
 
 **nixhosts**:
-The private flake that takes **nixfiles** as an input and adds the **Hosts**, the owner's identity, the work module and the full guide.
+The private flake that takes **nixfiles** as an input and adds the **Hosts**, the owner's identity, the work Homebrew list and tap, and the full guide.
 _Avoid_: companion, private repo, private nixfiles, overlay
 
 **Host**:

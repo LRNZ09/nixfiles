@@ -1,7 +1,8 @@
 # Activation steps that run on each switch, after home-manager links the new files:
 #   lefthook: `lefthook install` in the nixfiles clone, so the clone runs the hooks of lefthook.yml.
 #   dotagents: `npx @sentry/dotagents --user install`, so the skills of ~/.agents/agents.toml are installed.
-# Both run after every other home-manager step, so a failure fails the switch but every other step has already run.
+# Both run after every other home-manager step. A failure there fails the switch after those steps have run,
+# but nix-darwin keeps the old system current (/run/current-system) until a switch passes.
 # dotagents runs after lefthook, so the local step runs even when the network step fails.
 # A missing clone fails the switch too.
 # A fresh Mac clones nixhosts and nixfiles before its first switch, and that switch needs the network.

@@ -31,7 +31,7 @@ This flake builds no system itself. A private flake takes it as an input, adds a
 }
 ```
 
-The Host files set what this flake leaves open, such as `nixpkgs.hostPlatform`, `system.primaryUser`, `system.stateVersion`, `home.stateVersion`, the git identity in `~/.config/git/config-local` (and `config-work` on a **Work Mac**), and the Homebrew entries of that Mac.
+The Host files set what this flake leaves open, such as `nixpkgs.hostPlatform`, `system.primaryUser`, `system.stateVersion`, `home.stateVersion`, `home-manager.useUserPackages = true` (without it, Nix's fish is not at the path that `modules/shells.nix` lists in `/etc/shells`), the git identity in `~/.config/git/config-local` (and `config-work` on a **Work Mac**), and the Homebrew entries of that Mac.
 
 `nixfiles.gitleaks` is the gitleaks that the hooks of the guard run. The default is the Homebrew one, `/opt/homebrew/bin/gitleaks`.
 

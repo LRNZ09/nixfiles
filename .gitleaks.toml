@@ -20,7 +20,8 @@ regexes = [
   # — a transport login, not a personal identity.
   '''\bgit@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}''',
 ]
-# Template files hold only placeholder values.
+# The template files are gone from the tree, but CI scans the full history.
+# This covers their old commits, which hold only placeholder values.
 paths = [
   '''config-local\.example''',
   '''config-work\.example''',

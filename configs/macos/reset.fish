@@ -9,10 +9,10 @@
 # old values back when they quit:
 #   fish configs/macos/reset.fish
 # The last four lines restart the Dock, Finder, the menu bar and Control
-# Center. Then switch nixfiles again, and log out and back in once: the
+# Center. Then switch again, and log out and back in once: the
 # keyboard settings need it.
 #
-# Mail's lines need Full Disk Access for the terminal, as a nixfiles switch does.
+# Mail's lines need Full Disk Access for the terminal, as a switch does.
 # Safari has no line here, because the record keeps all its settings.
 # defaults delete fails on a key that is not set, so the block hides errors.
 # That also hides a missing Full Disk Access, so give it first.

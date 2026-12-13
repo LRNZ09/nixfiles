@@ -13,3 +13,4 @@ fish, git and Ghostty are set with home-manager's own modules, not with links in
 - fisher is gone. The only fish plugin, plugin-git, comes from nixpkgs.
 - The **Work-term guard**'s hooks are Nix settings, so its tests build the git config with Nix first.
 - nixhosts writes the owner's identity as two files, `~/.config/git/config-local` and `config-work`, not as `programs.git` settings. The **Work-term guard** treats an existing `config-work` as the sign of a **Work Mac**, and fails closed there when the work rules are missing.
+- Those two identity files now live in the Nix store, which every local user can read. Before, they were `0600` files. This is by design.

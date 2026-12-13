@@ -46,23 +46,27 @@ setup_file() {
 }
 
 # assert_link <path> <target> — the whole health of a link, in one place. The
-# dangling test is the load-bearing one: a link whose target is gone still
-# reads back correctly, so readlink alone calls it healthy, and that is exactly
-# the state worth catching — proto then reads nothing and reverts to its
-# built-in defaults, telemetry included.
+# path must be a link, and its chain of links must end at <target>. A link made
+# by hand is one hop. A link made by home-manager is a chain: the path, then two
+# links in the Nix store, then this clone. The dangling test is the load-bearing
+# one: a link whose target is gone still reads back correctly, so readlink
+# alone calls it healthy, and that is exactly the state worth catching — proto
+# then reads nothing and reverts to its built-in defaults, telemetry included.
+# It comes before realpath, because GNU realpath resolves a dangling last hop
+# without an error.
 assert_link() {
 	local path="$1" target="$2" current
 	[ -L "$path" ] || {
 		echo "$path is not a symlink (expected -> $target)"
 		return 1
 	}
-	current=$(readlink -- "$path")
-	[ "$current" = "$target" ] || {
-		echo "$path -> $current (expected -> $target)"
+	[ -e "$path" ] || {
+		echo "$path -> $(readlink -- "$path"), but the chain ends at a missing path (expected -> $target)"
 		return 1
 	}
-	[ -e "$path" ] || {
-		echo "$path -> $target, but the target does not exist"
+	current=$(realpath -- "$path")
+	[ "$current" = "$target" ] || {
+		echo "$path resolves to $current (expected -> $target)"
 		return 1
 	}
 }

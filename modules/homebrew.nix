@@ -183,6 +183,7 @@
 
     masApps = {
       "Baking Soda" = 1601151613;
+      "Consent-O-Matic" = 1606897889;
       "CrystalFetch" = 6454431289;
       "Dato" = 1470584107;
       "Folder Quick Look" = 6753110395;

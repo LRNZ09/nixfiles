@@ -26,4 +26,4 @@ The mode is not optional. The default is `upwards`, not the documented `upwards-
 
 ## What is not tracked
 
-`.protolock`. It is inert at global scope, is written only when the current directory is inside the store, and carries no entry for ruby or rust. The last snapshot of it is in `LRNZ09/dotproto`, archived.
+`.protolock`. It is inert at global scope, is written only when the current directory is inside the store, and carries no entry for ruby or rust.

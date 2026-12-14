@@ -137,8 +137,6 @@
       "grandperspective"
       # Free and open-source media player
       "iina"
-      # Discover, download, and run local LLMs
-      "lm-studio"
       # Free and open-source RSS reader
       "netnewswire"
       # Knowledge base that works on top of a local folder of plain text Markdown files

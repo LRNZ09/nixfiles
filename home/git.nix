@@ -56,7 +56,6 @@ in
         autoStash = true;
         autoSquash = true;
         updateRefs = true;
-        committerDateIsAuthorDate = true;
       };
       rerere = {
         enabled = true;

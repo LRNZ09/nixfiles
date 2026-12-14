@@ -56,7 +56,7 @@ nix flake check
 npx --yes markdownlint-cli2@0.23.3 "**/*.md"
 ```
 
-`nix flake check` builds `checks.<system>.guard`. It renders `home/git.nix` and runs `bin/gitleaks-hooks.bats` on the result. lefthook runs gitleaks and markdownlint before each commit, and gitleaks before each push.
+`nix flake check` builds `checks.<system>.guard`. It renders `home/git.nix` and runs `bin/gitleaks-hooks.bats` on the result. It also builds `checks.<system>.modules`, which loads every module into a placeholder Mac and evaluates it without building it. lefthook runs gitleaks and markdownlint before each commit, and gitleaks before each push.
 
 CI runs gitleaks over the full history, markdownlint and `nix flake check` on each push and pull request. On the first day of each month, a workflow opens a pull request that updates `flake.lock`. That pull request starts no other workflow, so run flake-check on its branch by hand.
 

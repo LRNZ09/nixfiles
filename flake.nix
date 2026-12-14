@@ -20,7 +20,7 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { nixpkgs, home-manager, ... }: {
+  outputs = { self, nixpkgs, nix-darwin, home-manager, ... }: {
     darwinModules.default = {
       imports = [
         ./modules/macos.nix
@@ -34,6 +34,10 @@
       guard = import ./checks/guard.nix {
         pkgs = nixpkgs.legacyPackages.${system};
         inherit home-manager;
+      };
+      modules = import ./checks/modules.nix {
+        pkgs = nixpkgs.legacyPackages.${system};
+        inherit self nix-darwin home-manager;
       };
     });
   };

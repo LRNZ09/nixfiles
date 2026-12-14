@@ -11,7 +11,7 @@ description = "Email address (keep identities out of this public repo)"
 regex = '''[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'''
 tags = ["identity", "pii", "email"]
 
-[allowlist]
+[[allowlists]]
 description = "Values that are safe to keep in this public repo"
 # GitHub noreply addresses are public by design — the one intentional exception.
 regexes = [
@@ -20,9 +20,12 @@ regexes = [
   # — a transport login, not a personal identity.
   '''\bgit@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}''',
 ]
+
 # The template files are gone from the tree, but CI scans the full history.
-# This covers their old commits, which hold only placeholder values.
-paths = [
-  '''config-local\.example''',
-  '''config-work\.example''',
-]
+# One old commit put a placeholder address in config-work.example. This skips only that
+# file in that commit, so an address anywhere else, in any commit, is still found.
+[[allowlists]]
+description = "The placeholder address in an old template"
+condition = "AND"
+commits = ["67054b23ae1a578bd1a7b7cf8004c0f0bd20ea62"]
+paths = ['''^config-work\.example$''']

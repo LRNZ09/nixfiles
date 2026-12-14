@@ -13,6 +13,7 @@
     onActivation.cleanup = "check";
 
     taps = [
+      "incoai/tap"
       "teamookla/speedtest"
     ];
 
@@ -116,6 +117,11 @@
       # Ookla Speedtest
       {
         name = "teamookla/speedtest/speedtest";
+        trusted = true;
+      }
+      # Local inference engine for Apple silicon, built around the model
+      {
+        name = "incoai/tap/splash";
         trusted = true;
       }
     ];

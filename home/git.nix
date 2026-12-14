@@ -193,13 +193,14 @@ in
         # The personal-details guard, angerona, in every repo: refuses a push that
         # names me (my emails on a public remote; my home path, login or machine name
         # anywhere). home-manager writes this block, and `angerona doctor` checks
-        # the value. Without angerona on the hook's PATH, every push is refused.
+        # the value. Without angerona on the hook's PATH (Xcode's, for one), a push
+        # goes through unchecked, with a note.
         # `angerona setup` cannot write this block: the git config is a read-only
         # store file, and git locks it even to write an unchanged value. If doctor
         # says the hook changed, copy the new command from angerona into this block.
         angerona = {
           event = "pre-push";
-          command = ''f() { if command -v angerona >/dev/null 2>&1; then angerona check-push "$@"; else echo 'angerona not found, push refused: put it on the PATH git gives this hook, or remove hook.angerona from your global git config' >&2; return 1; fi; }; f'';
+          command = ''f() { if command -v angerona >/dev/null 2>&1; then angerona check-push "$@"; else echo 'angerona not found, push not checked: put it on the PATH git gives this hook' >&2; fi; }; f'';
         };
       };
     };

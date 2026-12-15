@@ -23,6 +23,10 @@
       set -gx PATH $HOME/.local/bin $PATH
 
       set -gx HOMEBREW_NO_ENV_HINTS 1
+      # npm and npx take only releases at least 7 days old, like agents.toml's
+      # minimum_release_age (skills such as modern-web-guidance run `npx …@latest`).
+      # An env var, not ~/.npmrc, because npm writes login tokens there.
+      set -gx npm_config_min_release_age 7
     '';
     interactiveShellInit = "fastfetch";
 

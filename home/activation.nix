@@ -1,9 +1,11 @@
 # Activation steps that run on each switch, after home-manager links the new files:
 #   lefthook: `lefthook install` in the nixfiles clone, so the clone runs the hooks of lefthook.yml.
+#   dotagents-guard: stops the switch when ~/.agents/agents.toml has no target. Without it, dotagents
+#     would write a default config through the link and prune the installed skills.
 #   dotagents: `npx @sentry/dotagents --user install`, so the skills of ~/.agents/agents.toml are installed.
-# Both run after every other home-manager step. A failure there fails the switch after those steps have run,
+# All run after every other home-manager step. A failure there fails the switch after those steps have run,
 # but nix-darwin keeps the old system current (/run/current-system) until a switch passes or the Mac restarts.
-# dotagents runs after lefthook, so the local step runs even when the network step fails.
+# dotagents runs after lefthook and the guard, so the local steps run even when the network step fails.
 # A missing clone fails the switch too.
 # A fresh Mac clones nixhosts and nixfiles before its first switch, and that switch needs the network.
 #
@@ -35,7 +37,16 @@ in
       )
     '';
 
-    dotagents = lib.hm.dag.entryAfter (afterOtherSteps ++ [ "lefthook" ]) ''
+    dotagents-guard = lib.hm.dag.entryAfter afterOtherSteps ''
+      (
+        if [ ! -f "$HOME/.agents/agents.toml" ]; then
+          errorEcho "~/.agents/agents.toml has no target. Restore it: git restore configs/agents/agents.toml in the nixfiles clone, then switch again."
+          exit 1
+        fi
+      )
+    '';
+
+    dotagents = lib.hm.dag.entryAfter (afterOtherSteps ++ [ "lefthook" "dotagents-guard" ]) ''
       (
         export PATH="$HOME/.proto/shims:/opt/homebrew/bin:$PATH"
         run npx --yes @sentry/dotagents@3.5.0 --user install

@@ -40,7 +40,9 @@ in
     dotagents-guard = lib.hm.dag.entryAfter afterOtherSteps ''
       (
         if [ ! -f "$HOME/.agents/agents.toml" ]; then
-          errorEcho "~/.agents/agents.toml has no target. Restore it: git restore configs/agents/agents.toml in the nixfiles clone, then switch again."
+          errorEcho "~/.agents/agents.toml has no target."
+          errorEcho "Run git restore configs/agents/agents.toml in the nixfiles clone, then switch again."
+          errorEcho "Do not run a dotagents command before you restore it. It writes a default config, and the next switch removes every skill."
           exit 1
         fi
       )

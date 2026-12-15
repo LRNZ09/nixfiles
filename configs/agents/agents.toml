@@ -12,7 +12,7 @@ minimum_release_age = 10080
 minimum_release_age_exclude = ["beautifoo/skills"]
 
 [trust]
-github_orgs = ["getsentry", "mattpocock", "anthropics"]
+github_orgs = ["getsentry", "mattpocock", "anthropics", "GoogleChrome"]
 github_repos = ["beautifoo/skills", "vercel-labs/skills"]
 
 [[skills]]
@@ -102,3 +102,8 @@ source = "mattpocock/skills"
 [[skills]]
 name = "writing-for-agents"
 source = "mattpocock/skills"
+
+[[skills]]
+name = "modern-web-guidance" # web best practices; its npx @latest skips the age gate
+source = "GoogleChrome/modern-web-guidance"
+path = "skills/modern-web-guidance"

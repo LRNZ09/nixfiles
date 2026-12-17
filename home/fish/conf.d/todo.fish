@@ -8,7 +8,7 @@ status is-interactive; or return
 
 function __todo_board --argument-names label root
     test -d $root/backlog/tasks; or return
-    set -l open (sh -c 'cd "$1" && exec backlog task list --plain --exclude-status Done' sh $root 2>/dev/null | string match -r '^\s+[A-Za-z]+-[0-9]+ .*')
+    set -l open (sh -c 'cd "$1" && exec backlog task list --plain --exclude-status Done' sh $root 2>/dev/null | string match -r '^\s+(?:\[[A-Z]+\] )?[A-Za-z]+-[0-9]+(?:\.[0-9]+)* .*')
     test (count $open) -gt 0; or return
     if string match -q -- $root $PWD; or string match -q -- "$root/*" $PWD
         echo "$label follow-ups: "(count $open)

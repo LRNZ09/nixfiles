@@ -107,3 +107,8 @@ source = "mattpocock/skills"
 name = "modern-web-guidance" # web best practices; its npx @latest skips the age gate
 source = "GoogleChrome/modern-web-guidance"
 path = "skills/modern-web-guidance"
+
+[[mcp]]
+name = "backlog"
+command = "backlog"
+args = [ "mcp", "start" ]

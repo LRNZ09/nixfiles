@@ -173,8 +173,6 @@
       "telegram"
       # Virtual machines UI using QEMU
       "utm"
-      # Open-source code editor
-      "visual-studio-code"
       # Menu bar toolkit with keep-awake, system monitor and volume mixer
       "vorssaint"
       # Multiplayer code editor

@@ -33,7 +33,7 @@ in
       };
       color.ui = "auto";
       column.ui = "auto";
-      core.editor = "code --wait";
+      core.editor = "zed --wait";
       help.autocorrect = "prompt";
       init.defaultBranch = "main";
 
@@ -89,10 +89,10 @@ in
           binary = true;
         };
       };
-      difftool.default-difftool.cmd = "code --wait --diff $LOCAL $REMOTE";
+      difftool.default-difftool.cmd = "zed --wait --diff $LOCAL $REMOTE";
       merge.tool = "default-mergetool";
       mergetool.default-mergetool = {
-        cmd = "code --wait --merge $REMOTE $LOCAL $BASE $MERGED";
+        cmd = "zed --wait --merge $REMOTE $LOCAL $BASE $MERGED";
         trustExitCode = false;
       };
 

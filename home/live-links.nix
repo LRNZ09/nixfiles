@@ -19,5 +19,7 @@ in
     ".pi/agent/AGENTS.md".source = live "agents/AGENTS.md";
     ".agents/agents.toml".source = live "agents/agents.toml";
     ".proto/.prototools".source = live "proto/.prototools";
+    ".config/zed/settings.json".source = live "zed/settings.json";
+    ".config/codebook/codebook.toml".source = live "codebook/codebook.toml";
   };
 }

@@ -1,0 +1,123 @@
+{
+  "theme": {
+    "mode": "dark",
+    "dark": "GitHub Dark Default"
+  },
+  "icon_theme": "Material Icon Theme",
+  "buffer_font_size": 16,
+  "ui_font_size": 16,
+  "buffer_font_family": "Lilex",
+  "buffer_font_features": {
+    "calt": true
+  },
+  "agent_servers": {
+    "claude-acp": {
+      "type": "registry"
+    }
+  },
+  "edit_predictions": {
+    "provider": "copilot"
+  },
+  "project_panel": {
+    "dock": "left",
+    "fold_dirs": false
+  },
+  "agent": {
+    "dock": "right"
+  },
+  "mcp_servers": {
+    "backlog": {
+      "command": "/opt/homebrew/bin/backlog",
+      "args": [
+        "mcp",
+        "start"
+      ]
+    },
+    "chrome-devtools-mcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest"
+      ]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ]
+    }
+  },
+  "format_on_save": "on",
+  "remove_trailing_whitespace_on_save": true,
+  "ensure_final_newline_on_save": true,
+  "selection_highlight": false,
+  "sticky_scroll": true,
+  "cursor_blink": true,
+  "telemetry": {
+    "metrics": false,
+    "diagnostics": false
+  },
+  "languages": {
+    "Shell Script": {
+      "formatter": {
+        "external": {
+          "arguments": [
+            "--filename",
+            "{buffer_path}"
+          ],
+          "command": "/opt/homebrew/bin/shfmt"
+        }
+      }
+    },
+    "Env": {
+      "formatter": {
+        "external": {
+          "arguments": [
+            "--filename",
+            "{buffer_path}"
+          ],
+          "command": "/opt/homebrew/bin/shfmt"
+        }
+      }
+    },
+    "JSON": {
+      "formatter": {
+        "external": {
+          "command": "biome",
+          "arguments": [
+            "format",
+            "--write",
+            "{buffer_path}"
+          ]
+        }
+      }
+    }
+  },
+  "auto_install_extensions": {
+    "astro": true,
+    "biome": true,
+    "graphql": true,
+    "prisma": true,
+    "toml": true,
+    "zig": true,
+    "bats": true,
+    "dockerfile": true,
+    "docker-compose": true,
+    "git-firefly": true,
+    "stylelint": true,
+    "markdownlint": true,
+    "github-actions": true,
+    "swift": true,
+    "sql": true,
+    "xml": true,
+    "dart": true,
+    "flutter-snippets": true,
+    "github-dark-default": true,
+    "material-icon-theme": true,
+    "import-cost-lsp": true,
+    "path-server-lsp": true,
+    "comment": true,
+    "codebook": true
+  }
+}

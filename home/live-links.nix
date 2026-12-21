@@ -18,6 +18,7 @@ in
     ".claude/AGENTS.md".source = live "agents/AGENTS.md";
     ".pi/agent/AGENTS.md".source = live "agents/AGENTS.md";
     ".agents/agents.toml".source = live "agents/agents.toml";
+    ".pi/agent/settings.json".source = live "pi/settings.json";
     ".proto/.prototools".source = live "proto/.prototools";
     ".config/zed/settings.json".source = live "zed/settings.json";
     ".config/codebook/codebook.toml".source = live "codebook/codebook.toml";

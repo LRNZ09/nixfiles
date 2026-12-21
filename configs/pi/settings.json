@@ -1,0 +1,6 @@
+{
+  "lastChangelogVersion": "1.9.0",
+  "packages": [
+    "npm:pi-web-access"
+  ]
+}

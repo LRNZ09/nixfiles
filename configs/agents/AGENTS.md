@@ -44,7 +44,7 @@ Notes use the neutral term; use your agent's tool for it.
 
 ### Feedback — TypeScript / JS style
 
-- **Avoid unnecessary type casts:** Don't use `as T` to fix narrowing; bind to a local, inline the null check (not via a derived boolean) or use a type guard. Cast only where types are erased (JSON, untyped APIs, partial test mocks), then `as ConcreteInterface`, never `as any`/`as never` or a cast-laundering helper.
+- **Avoid unnecessary type casts:** Don't use `as T` to fix narrowing; bind to a local, inline the null check (not via a derived boolean) or use a type guard. Cast only where types are erased (JSON, untyped APIs, partial test mocks).
 - **Constants use `as const satisfies`:** Write `const X = value as const satisfies Type`, never `const X: Type = value`; not a cast. Arrays need a `readonly` target, computed values take plain `satisfies`; don't rewrite untouched constants.
 - **No non-null assertions, no array index access:** Never `!`; narrow with a local and `if (!x) throw` or an early return. Always destructure arrays at declaration (`const [a] = arr`, `const [, b] = pair`), never `arr[0]`.
 - [TypeScript over plain JS](~/.agents/memory/feedback-typescript-over-javascript.md) — New files in `.ts`, tooling scripts too; convert JSDoc+checkJs files you touch; node ≥22.18 runs `.ts` natively, so no build step (mind type-stripping limits)

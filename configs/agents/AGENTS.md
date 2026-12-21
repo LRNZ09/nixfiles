@@ -113,7 +113,7 @@ Notes use the neutral term; use your agent's tool for it.
 
 - **Frontend look comes from the skill:** Before you design or restyle a UI, load the `frontend-design` skill. A repo's design system wins over it.
 - **Every visual choice gets a rendered comparison:** Before asking me any design or visual decision, render each option with real content side by side (plus the current version, if any) and open it; never ask from text or ASCII previews alone. Ask once per session before the first browser open; re-render after each round that changes the look.
-- **No inline styles:** never set per-element values in `style` attributes or React `style` props; give the element a class and set the values in a stylesheet, generated at build when the values come from data.
+- **No inline styles:** avoid per-element values in `style` attributes or React `style` props; give the element a class and set the values in a stylesheet.
 
 ### Feedback — Framework / library patterns
 

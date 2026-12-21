@@ -37,7 +37,7 @@ Notes use the neutral term; use your agent's tool for it.
 ### Feedback — Vitest / Testing
 
 - **One expect per unit test:** Exactly one `expect` per test; split a test with more into separate tests.
-- **Test all enum/roster values:** Parameterize tests of behavior keyed on a closed set over every value with `it.each(Object.values(Enum))`, even when the code path ignores the value; keep the set as one runtime source (string enum or `as const` tuple) and apply it to every sibling suite.
+- **Test all enum/roster values:** Parameterize tests of behavior keyed on a closed set over every value with `it.each(Object.values(Enum))`; keep the set as one runtime source (string enum or `as const` tuple).
 - **Vitest titles are string literals:** Pass a string literal to `describe`/`it`/`test` and their `.each`/`.skip`/`.only` variants, never `fn.name`.
 - **Fake timers, never real setTimeout:** In tests never wait with a real `setTimeout`; use `vi.useFakeTimers()`/`vi.useRealTimers()` in before/afterEach and `await vi.runOnlyPendingTimersAsync()` or `advanceTimersByTimeAsync(ms)`. Check new specs for it.
 - **Prefer fast-check property tests:** When a unit has real invariants, add property tests beside example tests, one property and one `expect` per test. In Vitest use `@fast-check/vitest` (`import { fc, it }`, then `it.prop`), not raw `fast-check` with a manual `fc.assert`.

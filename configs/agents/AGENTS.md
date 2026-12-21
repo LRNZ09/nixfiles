@@ -64,7 +64,6 @@ Notes use the neutral term; use your agent's tool for it.
 - **Prefer community packages over hand-rolling:** Before hand-rolling, check sub-packages of installed deps, then npm, and say what you found and rejected. A project dependency needs no consent; skip one when a platform built-in does it.
 - [Least config](~/.agents/memory/feedback-least-config.md) — before adding a setting, config file or tracked copy, check it's needed (the tool's default may cover it); offer the smallest option first: none, one install line, then a tracked file
 - [No global npm packages](~/.agents/memory/feedback-no-global-npm-packages.md) — never `npm install --global` or a global prefix; a CLI gets a project dependency, npx, or a proto `npm:` pin in `.prototools`
-- **Capability limits over text matching:** Guard against careless or rogue agents by taking capabilities away (sandbox, permission denies, hooks on structured tool input), not by matching shell command text. Keep text rules only as a net for honest mistakes.
 - **Prefer OSC 7501 programs:** When you compare or recommend terminals, multiplexers, session tools or CLIs, rank the ones that support OSC 7501 (the Program Status Protocol) higher, and say which ones support it.
 
 ### Feedback — Git / commits

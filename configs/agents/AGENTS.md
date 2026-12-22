@@ -79,7 +79,7 @@ Notes use the neutral term; use your agent's tool for it.
 
 ### Feedback — Collaboration / workflow
 
-- **Write in my voice:** Anything posted under my name reads like I typed it: short, one point per sentence; no long sentence chaining changes and side effects, and never the "With X, Y, so Z" shape: split it into short sentences, what the reader sees first. Thread replies, Slack and chat use contractions; technical text follows STE (below), which has none.
+- **Write in my voice:** Anything posted under my name reads like I typed it: short, one point per sentence; no long sentence chaining changes and side effects, and never the "X, so Y" shape (nor "With X, Y, so Z"): split it into short sentences, what the reader sees first. Thread replies, Slack and chat use contractions; technical text follows STE (below), which has none.
 - [Chat message drafts](~/.agents/memory/feedback-chat-message-drafts.md) — group messages open with the mention and the topic, no "Hi"; one ask per point, no alternatives or who-decided; "I" for my own asks; labelled IDs, compact list, `:pray:` shortcodes
 - [Demo notes in my spoken voice](~/.agents/memory/feedback-demo-notes-spoken-voice.md) — sprint demo speaker notes: plain spoken English, not STE; my Sprint 24 phrases are examples, not templates
 - [Code review style and tone](~/.agents/memory/feedback-code-review-style.md) — "We" + modals, never imperatives (non-blocking picked by certainty: can/could/might, "may want to"); Conventional Comments labels; plain brief English; a why only when the code doesn't show it; code suggestion by default; no praise on my own PR

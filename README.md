@@ -35,7 +35,7 @@ The Host files set what this flake leaves open, such as `nixpkgs.hostPlatform`, 
 
 `nixfiles.gitleaks` is the gitleaks that the hooks of the guard run. The default is the Homebrew one, `/opt/homebrew/bin/gitleaks`.
 
-The hooks read `~/.config/gitleaks/default.toml` (`[extend] useDefault = true`), or `work.toml` when `~/.config/git/config-work` exists. Until that file exists, git refuses every commit and push. The angerona hook refuses every push unless angerona is on the PATH.
+The hooks read `~/.config/gitleaks/default.toml` (`[extend] useDefault = true`), or `work.toml` when `~/.config/git/config-work` exists. Until that file exists, git refuses every commit and push. When angerona is not on the PATH, its hook lets a push through unchecked, with a note.
 
 A normal switch builds the pushed nixfiles. To try a change before you push it, a **Trial switch** adds `--override-input nixfiles` for the local clone.
 

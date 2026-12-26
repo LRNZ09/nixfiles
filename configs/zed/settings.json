@@ -22,7 +22,7 @@
   "agent": {
     "dock": "right"
   },
-  "mcp_servers": {
+  "context_servers": {
     "backlog": {
       "command": "/opt/homebrew/bin/backlog",
       "args": [

@@ -1,8 +1,5 @@
 {
-  "theme": {
-    "mode": "dark",
-    "dark": "GitHub Dark Default"
-  },
+  "theme": "GitHub Dark Default",
   "icon_theme": "Material Icon Theme",
   "buffer_font_size": 16,
   "ui_font_size": 16,
@@ -52,7 +49,9 @@
   "remove_trailing_whitespace_on_save": true,
   "ensure_final_newline_on_save": true,
   "selection_highlight": false,
-  "sticky_scroll": true,
+  "sticky_scroll": {
+    "enabled": true
+  },
   "cursor_blink": true,
   "telemetry": {
     "metrics": false,

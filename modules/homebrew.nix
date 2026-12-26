@@ -13,6 +13,11 @@
     onActivation.cleanup = "check";
 
     taps = [
+      # My own tap, so all of it is trusted
+      {
+        name = "beautifoo/tap";
+        trusted = true;
+      }
       "incoai/tap"
       "teamookla/speedtest"
     ];
@@ -114,6 +119,8 @@
       "watchman"
       # Internet file retriever
       "wget"
+      # Keeps your emails, home path, login and machine name out of what you push
+      "beautifoo/tap/angerona"
       # Ookla Speedtest
       {
         name = "teamookla/speedtest/speedtest";

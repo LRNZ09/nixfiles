@@ -6,11 +6,14 @@
 # list, so neither the real list nor the global git config is read. The fake
 # HOME is a work Mac (it has config-work) until a test calls personal.
 #
+# The last tests run this repo's own pre-push script, which PUSH_SCRIPT names.
+#
 # The flake check checks/guard.nix renders the config and runs this file:
 #   nix build .#checks.aarch64-darwin.guard
 
 setup() {
 	: "${GUARD_CONFIG:?set GUARD_CONFIG to the rendered git config}"
+	: "${PUSH_SCRIPT:?set PUSH_SCRIPT to .lefthook/pre-push/gitleaks.sh}"
 	export HOME="$BATS_TEST_TMPDIR/my home" GIT_CONFIG_NOSYSTEM=1
 	unset XDG_CONFIG_HOME GIT_CONFIG_GLOBAL
 	mkdir -p "$HOME/.config/gitleaks" "$HOME/.config/git"
@@ -37,6 +40,13 @@ setup() {
 hook() {
 	git config "hook.$1.event" "$(git config --file "$GUARD_CONFIG" "hook.$1.event")"
 	git config "hook.$1.command" "$(git config --file "$GUARD_CONFIG" "hook.$1.command")"
+}
+
+# Makes PUSH_SCRIPT this repo's pre-push hook, with gitleaks' built-in rules.
+repo_script() {
+	cp "$HOME/.config/gitleaks/default.toml" .gitleaks.toml
+	git config hook.script.event pre-push
+	git config hook.script.command "sh $PUSH_SCRIPT"
 }
 
 # Commits a file $1 holding the line $2.
@@ -378,4 +388,45 @@ personal() {
 	hook gitleaks-push
 	run git push -q origin :refs/heads/old
 	[ "$status" -eq 0 ]
+}
+
+@test "repo script passes a clean commit" {
+	repo_script
+	commit f hello
+	run git push -q origin HEAD:main
+	[ "$status" -eq 0 ]
+}
+
+@test "repo script refuses a secret and shows the finding" {
+	repo_script
+	commit f "$ghp"
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ] && [[ $output == *github-pat* ]]
+}
+
+@test "repo script refuses when gitleaks cannot read the changes" {
+	repo_script
+	commit f hello
+	echo '* diff=bad' >.git/info/attributes
+	git config diff.bad.xfuncname '('
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+@test "repo script refuses a secret in a commit whose signature git cannot check" {
+	repo_script
+	commit f "$ghp"
+	signed=$(git cat-file commit HEAD | awk '!s && !$0 { print "gpgsig x"; s = 1 } 1' | git hash-object -t commit -w --stdin)
+	git config log.showSignature true
+	git config gpg.program no-such-gpg
+	run git push -q origin "$signed:main"
+	[ "$status" -ne 0 ]
+}
+
+@test "repo script refuses without its rules file and says so" {
+	repo_script
+	rm .gitleaks.toml
+	commit f hello
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ] && [[ $output == *gitleaks.toml* ]]
 }

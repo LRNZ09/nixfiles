@@ -203,6 +203,9 @@ in
         # rebased on upstream carries them, and their test fixtures refused the push.
         # Not those of every remote: a private one can hold what must not go public,
         # and angerona does not look for secrets or work terms.
+        # When the remote lacks a branch that its tracking refs hold, the refs can be from
+        # an old address of that remote, so the hook does not use them. It cannot see a new
+        # address when the pushed branch has no tracking ref.
         # first-parent shows all that a merge brought in, also from upstream. When it
         # finds something, remerge shows only what the merge itself changed. git skips
         # a merge of three or more branches in that mode, so first-parent decides there.
@@ -224,11 +227,12 @@ in
             case $sha in *[!0]*) ;; *) continue ;; esac; \
             git rev-parse -q --verify "$sha^{commit}" >/dev/null || \
             { echo "gitleaks-push: $sha is not a commit, and gitleaks scans only commits" >&2; exit 1; }; \
+            case $old in *[!0]*) ref= ;; \
+            *) git show-ref -q --verify "refs/remotes/$1/''${ref#refs/heads/}" && not=" --not --remotes=upstream" ;; esac; \
             scan first-parent || \
             { [ "$(git rev-list --min-parents=3 --count $sha$not)" = 0 ] && scan remerge; } || \
             { printf '%s\n' "$out" >&2; exit 1; }; \
             msgs=$(git show -s --no-show-signature --format= "$sha" && echo && git log --no-show-signature --format=raw $sha$not | sed -E '/^(commit|tree|parent) /d') || exit 1; \
-            case $old in *[!0]*) ref= ;; esac; \
             printf '%s\n\n%s' "$ref" "$msgs" | ${gitleaks} stdin --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml || exit 1; \
             done; :'';
         };

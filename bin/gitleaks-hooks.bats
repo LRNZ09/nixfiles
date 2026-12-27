@@ -545,6 +545,26 @@ personal() {
 	[ "$status" -eq 0 ]
 }
 
+@test "push scans the old commits when the remote has a new address" {
+	commit f Initech
+	git push -q origin main
+	git init -q --bare ../new.git
+	git remote set-url origin ../new.git
+	hook gitleaks-push
+	run git push -q origin main
+	[ "$status" -ne 0 ]
+}
+
+@test "push of a branch that the remote deleted skips what upstream holds" {
+	only_on upstream
+	git push -q origin HEAD:refs/heads/side
+	git --git-dir=../remote.git update-ref -d refs/heads/side
+	hook gitleaks-push
+	commit g hello
+	run git push -q origin HEAD:refs/heads/side
+	[ "$status" -eq 0 ]
+}
+
 @test "push refuses a term that only another remote holds" {
 	only_on private
 	hook gitleaks-push

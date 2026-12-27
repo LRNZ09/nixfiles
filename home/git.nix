@@ -173,12 +173,16 @@ in
         # (its comments say why each part is there), and their messages, which
         # `gitleaks git` never reads: a cherry-pick, am or rebase runs no commit-msg
         # hook. It ends in `:` because git appends "$@" to the command.
+        # It also skips the commits that a remote named upstream holds: a fork branch
+        # rebased on upstream carries them, and their test fixtures refused the push.
+        # Not those of every remote: a private one can hold what must not go public,
+        # and angerona does not look for secrets or work terms.
         gitleaks-push = {
           event = "pre-push";
           command = joinLines ''
             rules=default; [ -e ~/.config/git/config-work ] && rules=work; \
             not=; case $1 in ''' | *[[:space:]]* | *[][*?\\]*) ;; \
-            *) git remote | grep -qxF -- "$1" && not=" --not --remotes=$1" ;; esac; \
+            *) git remote | grep -qxF -- "$1" && not=" --not --remotes=$1 --remotes=upstream" ;; esac; \
             while read -r _ sha _ _; do \
             case $sha in *[!0]*) ;; *) continue ;; esac; \
             git rev-parse -q --verify "$sha^{commit}" >/dev/null || \

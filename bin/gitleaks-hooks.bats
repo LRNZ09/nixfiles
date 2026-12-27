@@ -46,6 +46,14 @@ commit() {
 	git commit -qm "add $1"
 }
 
+# Adds a remote $1 that holds a commit naming a term, which origin lacks.
+only_on() {
+	git init -q --bare "$BATS_TEST_TMPDIR/$1.git"
+	git remote add "$1" "../$1.git"
+	commit f Initech
+	git push -q "$1" HEAD:main
+}
+
 # Makes the fake HOME a personal Mac: no config-work, no work.toml.
 personal() {
 	rm "$HOME/.config/git/config-work" "$HOME/.config/gitleaks/work.toml"
@@ -187,6 +195,22 @@ personal() {
 	commit g hello
 	run git push -q origin HEAD:main
 	[ "$status" -eq 0 ]
+}
+
+@test "push skips what upstream holds" {
+	only_on upstream
+	hook gitleaks-push
+	commit g hello
+	run git push -q origin HEAD:main
+	[ "$status" -eq 0 ]
+}
+
+@test "push refuses a term that only another remote holds" {
+	only_on private
+	hook gitleaks-push
+	commit g hello
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
 }
 
 @test "push refuses a term with color.ui always" {

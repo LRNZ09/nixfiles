@@ -103,6 +103,127 @@ personal() {
 	[ "$status" -eq 0 ]
 }
 
+# macOS' own tr stops at such bytes, unless the hook sets its locale.
+@test "staged passes a clean image" {
+	hook gitleaks-staged
+	export LC_ALL=en_US.UTF-8
+	printf '\211PNG\377\0\376' >logo.png
+	git add logo.png
+	run git commit -qm "add a logo"
+	[ "$status" -eq 0 ]
+}
+
+@test "staged refuses a secret that only the file's path gives away" {
+	hook gitleaks-staged
+	run commit nuget.config '<add key="ClearTextPassword" value="33fL8qloppa" />'
+	[ "$status" -ne 0 ]
+}
+
+@test "staged refuses a term in a lock file" {
+	hook gitleaks-staged
+	run commit package-lock.json Initech
+	[ "$status" -ne 0 ]
+}
+
+@test "staged refuses a term in an SVG" {
+	hook gitleaks-staged
+	run commit logo.svg Initech
+	[ "$status" -ne 0 ]
+}
+
+@test "staged refuses a term in the name of an empty file" {
+	hook gitleaks-staged
+	: >Initech
+	git add Initech
+	run git commit -qm "add a file"
+	[ "$status" -ne 0 ]
+}
+
+@test "staged refuses a term in a file marked -diff" {
+	hook gitleaks-staged
+	echo '* -diff' >.git/info/attributes
+	run commit f Initech
+	[ "$status" -ne 0 ]
+}
+
+@test "staged refuses a term in UTF-16" {
+	hook gitleaks-staged
+	printf 'I\0n\0i\0t\0e\0c\0h\0' >f
+	git add f
+	run git commit -qm "add f"
+	[ "$status" -ne 0 ]
+}
+
+@test "staged refuses a term with color.ui always" {
+	hook gitleaks-staged
+	git config color.ui always
+	run commit f Initech
+	[ "$status" -ne 0 ]
+}
+
+@test "staged refuses a term a textconv driver would hide" {
+	hook gitleaks-staged
+	echo '* diff=blank' >.git/info/attributes
+	git config diff.blank.textconv true
+	run commit f Initech
+	[ "$status" -ne 0 ]
+}
+
+@test "staged refuses a term an external diff would hide" {
+	hook gitleaks-staged
+	git config diff.external true
+	run commit package-lock.json Initech
+	[ "$status" -ne 0 ]
+}
+
+# gitleaks reads a long change in pieces. The term fills each line, so a cut that is
+# not between two lines loses one.
+@test "staged finds every term in a long change" {
+	hook gitleaks-staged
+	printf '[extend]\nuseDefault = true\n\n[[rules]]\nid = "long-term"\nregex = "Initech0{60}"\n' >"$HOME/.config/gitleaks/work.toml"
+	yes "$(printf 'Initech%060d' 0)" | head -n 5000 >package-lock.json
+	git add package-lock.json
+	run git commit -qm "add a lock file"
+	[ "$(grep -c long-term <<<"$output")" -eq 5000 ]
+}
+
+@test "staged refuses when git cannot make the diff" {
+	hook gitleaks-staged
+	echo '* diff=bad' >.git/info/attributes
+	git config diff.bad.xfuncname '('
+	run commit f hello
+	[ "$status" -ne 0 ]
+}
+
+@test "staged says where to look when it names no file" {
+	hook gitleaks-staged
+	run commit package-lock.json Initech
+	[[ $output == *"lock files"* ]]
+}
+
+@test "staged passes the removal of a term" {
+	commit package-lock.json Initech
+	hook gitleaks-staged
+	run commit package-lock.json hello
+	[ "$status" -eq 0 ]
+}
+
+@test "staged passes the removal of a file named after a term" {
+	commit Initech hello
+	hook gitleaks-staged
+	git rm -q Initech
+	run git commit -qm "remove a file"
+	[ "$status" -eq 0 ]
+}
+
+@test "staged passes a rename that drops a term" {
+	commit Initech hello
+	hook gitleaks-staged
+	git mv Initech f
+	run git commit -qm "rename a file"
+	[ "$status" -eq 0 ]
+}
+
 @test "staged refuses on a work Mac without work.toml" {
 	hook gitleaks-staged
 	rm "$HOME/.config/gitleaks/work.toml"

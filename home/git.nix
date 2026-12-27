@@ -12,6 +12,19 @@ let
   # Git joins a line that ends in a backslash with the next line. This does the same,
   # so each hook command keeps its line breaks here and git gets one line.
   joinLines = lib.replaceStrings [ "\\\n" ] [ "" ];
+
+  # The second scan of a change. `gitleaks git` names the file it finds something in,
+  # and some of its rules need the file's path. But it skips paths such as lock files and
+  # SVGs, and it sees only what git's diff shows: nothing of a file marked -diff, say.
+  # This scan reads the change as text, without paths: the added lines and the names of
+  # the files that stay. When it finds nothing, it prints nothing.
+  textDiff = "--text --no-color --no-ext-diff --no-textconv --no-renames --diff-filter=d";
+  # tr makes UTF-16 readable. sed puts an empty line after each line, because gitleaks
+  # splits long input at empty lines. Without one, a term on the split got through.
+  textScan = joinLines ''
+    LC_ALL=C tr -d '\000' | LC_ALL=C sed -nE '/^(\+|diff --git )/{G;p;}' | \
+    ${gitleaks} stdin --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml 2>&1 || \
+    echo "gitleaks: this scan names no file. Look for an error from git above, then in file names, lock files, images and files marked -diff."'';
 in
 {
   # The gitleaks that the guard's hooks run. checks/guard.nix sets nixpkgs' gitleaks.
@@ -162,11 +175,14 @@ in
             ${gitleaks} dir --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml'';
         };
 
+        # It ends in `:` because git appends "$@" to the command.
         gitleaks-staged = {
           event = "pre-commit";
           command = joinLines ''
-            rules=default; [ -e ~/.config/git/config-work ] && rules=work; \
-            ${gitleaks} git --staged --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml'';
+            rules=default; [ -e ~/.config/git/config-work ] && rules=work; set -o pipefail; \
+            ${gitleaks} git --staged --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml || exit 1; \
+            out=$(git diff --cached ${textDiff} | ${textScan}); \
+            [ -z "$out" ] || { printf '%s\n' "$out" >&2; exit 1; }; :'';
         };
 
         # Each pushed commit the remote lacks, as .lefthook/pre-push/gitleaks.sh does

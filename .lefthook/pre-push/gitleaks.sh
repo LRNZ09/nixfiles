@@ -11,7 +11,7 @@
 # commit, and a merge's own changes.
 #
 # gitleaks splits --log-opts at spaces, and when its git log fails it scans
-# nothing and passes. $1 is the remote's name, or on a push to a URL or path
+# nothing. $1 is the remote's name, or on a push to a URL or path
 # the URL or path itself, and one with a space in it made that git log fail:
 # measured by running this script on its own, since lefthook 2.1.14 splits its
 # arguments at spaces first. So the commits the remote-tracking refs hold are
@@ -30,11 +30,12 @@ while read -r _ sha _ _; do
 	# A deletion publishes nothing.
 	case $sha in *[!0]*) ;; *) continue ;; esac
 	command -v gitleaks >/dev/null || { echo "✖ gitleaks not installed — brew install gitleaks"; exit 1; }
-	# gitleaks scans nothing and passes when its git log fails, so what is not
-	# a commit, or a tag of one, is refused here.
+	# What is not a commit, or a tag of one, makes gitleaks' git log fail.
 	git rev-parse -q --verify "$sha^{commit}" >/dev/null ||
 		{ echo "✖ $sha is not a commit, and gitleaks scans only commits"; exit 1; }
-	gitleaks git --no-banner --redact -v --config .gitleaks.toml \
-		--log-opts="--no-color --no-ext-diff --no-textconv --root --diff-merges=first-parent $sha$not" ||
-		exit 1
+	# When its git log fails, gitleaks exits 0 and prints the error. A clean run
+	# prints nothing at this log level, so any output refuses the push.
+	out=$(gitleaks git --log-level=error --no-banner --redact -v --config .gitleaks.toml \
+		--log-opts="--no-color --no-ext-diff --no-textconv --root --diff-merges=first-parent $sha$not" 2>&1) &&
+		[ -z "$out" ] || { printf '%s\n' "$out"; exit 1; }
 done

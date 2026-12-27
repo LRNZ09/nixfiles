@@ -181,6 +181,37 @@ personal() {
 	[ "$status" -ne 0 ]
 }
 
+@test "push refuses a tag whose message names a term" {
+	hook gitleaks-push
+	git tag -am "port the Initech fix" v1
+	run git push -q origin v1
+	[ "$status" -ne 0 ]
+}
+
+@test "push refuses a followed tag whose message holds a secret" {
+	hook gitleaks-push
+	git config push.followTags true
+	commit f hello
+	git tag -am "token $ghp" v1
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+@test "push passes a clean tag" {
+	hook gitleaks-push
+	git tag -am "first release" v1
+	run git push -q origin v1
+	[ "$status" -eq 0 ]
+}
+
+@test "push does not join a tag message to a commit message" {
+	hook gitleaks-push
+	git commit -q --allow-empty -m "tech debt"
+	printf 'first Ini' | git tag -a --cleanup=verbatim -F - v1
+	run git push -q origin v1
+	[ "$status" -eq 0 ]
+}
+
 @test "push passes a clean commit" {
 	hook gitleaks-push
 	commit f hello

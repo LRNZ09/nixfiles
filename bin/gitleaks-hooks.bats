@@ -331,6 +331,64 @@ personal() {
 	[ "$status" -ne 0 ]
 }
 
+@test "push refuses a term in a lock file" {
+	hook gitleaks-push
+	commit package-lock.json Initech
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+@test "push refuses a term in an SVG" {
+	hook gitleaks-push
+	commit logo.svg Initech
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+@test "push refuses a term in the name of an empty file" {
+	hook gitleaks-push
+	: >Initech
+	git add Initech
+	git commit -qm "add a file"
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+@test "push names the file marked -diff that holds a term" {
+	hook gitleaks-push
+	echo '* -diff' >.git/info/attributes
+	commit marked.txt Initech
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ] && [[ $output == *marked.txt* ]]
+}
+
+@test "push says where to look when it names no file" {
+	hook gitleaks-push
+	commit package-lock.json Initech
+	run git push -q origin HEAD:main
+	[[ $output == *"lock files"* ]]
+}
+
+@test "push passes the removal of a term" {
+	commit package-lock.json Initech
+	git push -q origin main
+	hook gitleaks-push
+	commit package-lock.json hello
+	run git push -q origin HEAD:main
+	[ "$status" -eq 0 ]
+}
+
+@test "push passes a move of a file that holds a term" {
+	commit package-lock.json Initech
+	git push -q origin main
+	hook gitleaks-push
+	mkdir app
+	git mv package-lock.json app
+	git commit -qm "move a file"
+	run git push -q origin HEAD:main
+	[ "$status" -eq 0 ]
+}
+
 @test "push refuses a commit whose message names a term" {
 	hook gitleaks-push
 	echo x >f
@@ -473,9 +531,37 @@ personal() {
 	[ "$status" -ne 0 ]
 }
 
+@test "push refuses a term in a lock file only a conflict resolution adds" {
+	hook gitleaks-push
+	git switch -q -c side
+	commit package-lock.json left
+	git switch -q main
+	commit package-lock.json right
+	run git merge -q side
+	printf 'Initech\n' >package-lock.json
+	git add package-lock.json
+	git commit -qm merge
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
 @test "push skips what a merge of upstream brings in" {
 	git switch -q -c side
 	only_on upstream
+	git switch -q main
+	commit g hello
+	git merge -q --no-edit side
+	hook gitleaks-push
+	run git push -q origin HEAD:main
+	[ "$status" -eq 0 ]
+}
+
+@test "push skips a lock file that a merge of upstream brings in" {
+	git init -q --bare "$BATS_TEST_TMPDIR/upstream.git"
+	git remote add upstream ../upstream.git
+	git switch -q -c side
+	commit package-lock.json Initech
+	git push -q upstream HEAD:main
 	git switch -q main
 	commit g hello
 	git merge -q --no-edit side
@@ -501,6 +587,16 @@ personal() {
 	commit f hello
 	echo '* diff=bad' >.git/info/attributes
 	git config diff.bad.xfuncname '('
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+@test "push refuses when a step of the text scan fails" {
+	hook gitleaks-push
+	commit f hello
+	mkdir "$HOME/bin"
+	ln -s "$(type -P false)" "$HOME/bin/awk"
+	export PATH="$HOME/bin:$PATH"
 	run git push -q origin HEAD:main
 	[ "$status" -ne 0 ]
 }

@@ -208,8 +208,10 @@ in
             rules=default; [ -e ~/.config/git/config-work ] && rules=work; \
             not=; case $1 in ''' | *[[:space:]]* | *[][*?\\]*) ;; \
             *) git remote | grep -qxF -- "$1" && not=" --not --remotes=$1 --remotes=upstream" ;; esac; \
-            scan() { out=$(${gitleaks} git --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml \
-            --log-opts="--no-color --no-ext-diff --no-textconv --root --diff-merges=$1 $sha$not" 2>&1) && [ -z "$out" ]; }; \
+            set -o pipefail; \
+            scan() { opts="${textDiff} --root --diff-merges=$1 $sha$not"; \
+            out=$(${gitleaks} git --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml --log-opts="$opts" 2>&1) && [ -z "$out" ] && \
+            out=$(git log --format= -p $opts | ${textScan}) && [ -z "$out" ]; }; \
             while read -r _ sha _ _; do \
             case $sha in *[!0]*) ;; *) continue ;; esac; \
             git rev-parse -q --verify "$sha^{commit}" >/dev/null || \

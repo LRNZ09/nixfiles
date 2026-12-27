@@ -284,6 +284,25 @@ personal() {
 	[ "$status" -ne 0 ]
 }
 
+@test "push refuses when gitleaks cannot read the changes" {
+	hook gitleaks-push
+	commit f hello
+	echo '* diff=bad' >.git/info/attributes
+	git config diff.bad.xfuncname '('
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+@test "push refuses a term in a commit whose signature git cannot check" {
+	hook gitleaks-push
+	commit f Initech
+	signed=$(git cat-file commit HEAD | awk '!s && !$0 { print "gpgsig x"; s = 1 } 1' | git hash-object -t commit -w --stdin)
+	git config log.showSignature true
+	git config gpg.program no-such-gpg
+	run git push -q origin "$signed:main"
+	[ "$status" -ne 0 ]
+}
+
 @test "push to a remote named * scans every commit" {
 	commit f Initech
 	git push -q origin main

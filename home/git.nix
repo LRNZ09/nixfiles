@@ -178,6 +178,8 @@ in
         # rebased on upstream carries them, and their test fixtures refused the push.
         # Not those of every remote: a private one can hold what must not go public,
         # and angerona does not look for secrets or work terms.
+        # When its git log fails, gitleaks scans nothing, prints the error and exits 0.
+        # A clean run prints nothing at this log level, so any output refuses the push.
         gitleaks-push = {
           event = "pre-push";
           command = joinLines ''
@@ -188,8 +190,9 @@ in
             case $sha in *[!0]*) ;; *) continue ;; esac; \
             git rev-parse -q --verify "$sha^{commit}" >/dev/null || \
             { echo "gitleaks-push: $sha is not a commit, and gitleaks scans only commits" >&2; exit 1; }; \
-            ${gitleaks} git --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml \
-            --log-opts="--no-color --no-ext-diff --no-textconv --root --diff-merges=first-parent $sha$not" || exit 1; \
+            out=$(${gitleaks} git --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml \
+            --log-opts="--no-color --no-ext-diff --no-textconv --root --diff-merges=first-parent $sha$not" 2>&1) && [ -z "$out" ] || \
+            { printf '%s\n' "$out" >&2; exit 1; }; \
             msgs=$(git show -s --no-show-signature --format= "$sha" && echo && git log --no-show-signature --format=%B $sha$not) || exit 1; \
             printf '%s' "$msgs" | ${gitleaks} stdin --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml || exit 1; \
             done; :'';

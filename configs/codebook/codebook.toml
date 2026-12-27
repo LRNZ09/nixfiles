@@ -182,6 +182,7 @@ words = [
   "plainjs",
   "pnpm",
   "podfile",
+  "polyfills",
   "polylines",
   "pomerium",
   "postbuild",

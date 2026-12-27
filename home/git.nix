@@ -192,9 +192,11 @@ in
         };
 
         # Each pushed commit the remote lacks, as .lefthook/pre-push/gitleaks.sh does
-        # (its comments say why each part is there), and their messages, which
+        # (its comments say why each part is there), and their headers and messages, which
         # `gitleaks git` never reads: a cherry-pick, am or rebase runs no commit-msg
-        # hook. `git show` adds the message of an annotated tag, which `git log` leaves
+        # hook. With a word such as Sourcegraph near, gitleaks takes a commit hash for a
+        # key, so sed drops the hash lines.
+        # `git show` adds the message of an annotated tag, which `git log` leaves
         # out. It ends in `:` because git appends "$@" to the command.
         # It also skips the commits that a remote named upstream holds: a fork branch
         # rebased on upstream carries them, and their test fixtures refused the push.
@@ -224,7 +226,7 @@ in
             scan first-parent || \
             { [ "$(git rev-list --min-parents=3 --count $sha$not)" = 0 ] && scan remerge; } || \
             { printf '%s\n' "$out" >&2; exit 1; }; \
-            msgs=$(git show -s --no-show-signature --format= "$sha" && echo && git log --no-show-signature --format=%B $sha$not) || exit 1; \
+            msgs=$(git show -s --no-show-signature --format= "$sha" && echo && git log --no-show-signature --format=raw $sha$not | sed -E '/^(commit|tree|parent) /d') || exit 1; \
             printf '%s' "$msgs" | ${gitleaks} stdin --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml || exit 1; \
             done; :'';
         };

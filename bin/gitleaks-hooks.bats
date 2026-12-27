@@ -427,6 +427,41 @@ personal() {
 	[ "$status" -ne 0 ]
 }
 
+@test "push refuses a commit whose author names a term" {
+	hook gitleaks-push
+	git commit -q --allow-empty -m "fix typo" --author "Initech Bot <bot@users.noreply.github.com>"
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+@test "push refuses a commit whose committer names a term" {
+	hook gitleaks-push
+	GIT_COMMITTER_NAME="Initech Bot" git commit -q --allow-empty -m "fix typo"
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+# git copies a signed tag into the merge commit.
+@test "push refuses a merge of a signed tag whose message names a term" {
+	hook gitleaks-push
+	git switch -q -c side
+	commit s hello
+	git tag -a -m "port the Initech fix" -m "-----BEGIN PGP SIGNATURE-----" v1
+	git switch -q main
+	commit m hello
+	git merge -q --no-ff -m "merge v1" v1
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+# With this word near, gitleaks takes any commit hash for a key.
+@test "push passes a message that names Sourcegraph" {
+	hook gitleaks-push
+	git commit -q --allow-empty -m "link the Sourcegraph docs"
+	run git push -q origin HEAD:main
+	[ "$status" -eq 0 ]
+}
+
 @test "push refuses a tag whose message names a term" {
 	hook gitleaks-push
 	git tag -am "port the Initech fix" v1

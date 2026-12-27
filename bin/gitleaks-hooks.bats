@@ -139,6 +139,25 @@ personal() {
 	[ "$status" -ne 0 ]
 }
 
+@test "staged refuses a term in the new name of a file" {
+	commit f hello
+	hook gitleaks-staged
+	git mv f Initech
+	run git commit -qm "rename a file"
+	[ "$status" -ne 0 ]
+}
+
+@test "staged refuses a term in the name of a copy" {
+	commit f hello
+	hook gitleaks-staged
+	git config diff.renames copies
+	cp f Initech
+	echo more >>f
+	git add f Initech
+	run git commit -qm "copy a file"
+	[ "$status" -ne 0 ]
+}
+
 @test "staged refuses a term in a file marked -diff" {
 	hook gitleaks-staged
 	echo '* -diff' >.git/info/attributes
@@ -221,6 +240,15 @@ personal() {
 	hook gitleaks-staged
 	git mv Initech f
 	run git commit -qm "rename a file"
+	[ "$status" -eq 0 ]
+}
+
+@test "staged passes a move of a file that holds a term" {
+	commit package-lock.json Initech
+	hook gitleaks-staged
+	mkdir app
+	git mv package-lock.json app
+	run git commit -qm "move a file"
 	[ "$status" -eq 0 ]
 }
 

@@ -16,13 +16,15 @@ let
   # The second scan of a change. `gitleaks git` names the file it finds something in,
   # and some of its rules need the file's path. But it skips paths such as lock files and
   # SVGs, and it sees only what git's diff shows: nothing of a file marked -diff, say.
-  # This scan reads the change as text, without paths: the added lines and the names of
-  # the files that stay. When it finds nothing, it prints nothing.
-  textDiff = "--text --no-color --no-ext-diff --no-textconv --no-renames --diff-filter=d";
-  # tr makes UTF-16 readable. sed puts an empty line after each line, because gitleaks
-  # splits long input at empty lines. Without one, a term on the split got through.
+  # This scan reads the change as text, without paths. When it finds nothing, it prints
+  # nothing.
+  textDiff = "--text --no-color --no-ext-diff --no-textconv";
+  # tr makes UTF-16 readable. awk keeps the added lines and the new file names (only the
+  # `diff --git` line names an empty new file). It puts an empty line after each, because
+  # gitleaks splits long input at empty lines: without one, a term on the split got through.
   textScan = joinLines ''
-    LC_ALL=C tr -d '\000' | LC_ALL=C sed -nE '/^(\+|diff --git )/{G;p;}' | \
+    LC_ALL=C tr -d '\000' | \
+    LC_ALL=C awk '/^diff --git /{name=$0;next} /^new file mode /{$0=name} /^(\+|diff --git |(rename|copy) to )/{print $0 "\n"}' | \
     ${gitleaks} stdin --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml 2>&1 || \
     echo "gitleaks: this scan names no file. Look for an error from git above, then in file names, lock files, images and files marked -diff."'';
 in

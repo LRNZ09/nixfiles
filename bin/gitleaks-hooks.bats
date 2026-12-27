@@ -284,6 +284,59 @@ personal() {
 	[ "$status" -ne 0 ]
 }
 
+@test "push refuses a term only a merge of three branches adds" {
+	hook gitleaks-push
+	git switch -q -c side1
+	commit s1 hello
+	git switch -q -c side2 main
+	commit s2 hello
+	git switch -q main
+	commit m hello
+	git merge -q --no-commit side1 side2
+	printf 'Initech\n' >f
+	git add f
+	git commit -qm merge
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+@test "push refuses a term only a conflict resolution adds" {
+	hook gitleaks-push
+	git switch -q -c side
+	commit c left
+	git switch -q main
+	commit c right
+	run git merge -q side
+	printf 'Initech\n' >c
+	git add c
+	git commit -qm merge
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
+@test "push skips what a merge of upstream brings in" {
+	git switch -q -c side
+	only_on upstream
+	git switch -q main
+	commit g hello
+	git merge -q --no-edit side
+	hook gitleaks-push
+	run git push -q origin HEAD:main
+	[ "$status" -eq 0 ]
+}
+
+@test "push passes a merge that keeps a line the remote holds" {
+	commit f Initech
+	git push -q origin main
+	git switch -q -c side
+	commit f hello
+	git switch -q main
+	git merge -q --no-edit -s ours side
+	hook gitleaks-push
+	run git push -q origin HEAD:main
+	[ "$status" -eq 0 ]
+}
+
 @test "push refuses when gitleaks cannot read the changes" {
 	hook gitleaks-push
 	commit f hello

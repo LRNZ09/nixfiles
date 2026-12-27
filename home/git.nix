@@ -178,6 +178,10 @@ in
         # rebased on upstream carries them, and their test fixtures refused the push.
         # Not those of every remote: a private one can hold what must not go public,
         # and angerona does not look for secrets or work terms.
+        # first-parent shows all that a merge brought in, also from upstream. When it
+        # finds something, remerge shows only what the merge itself changed. git skips
+        # a merge of three or more branches in that mode, so first-parent decides there.
+        # remerge comes second because it does each merge again, with its merge drivers.
         # When its git log fails, gitleaks scans nothing, prints the error and exits 0.
         # A clean run prints nothing at this log level, so any output refuses the push.
         gitleaks-push = {
@@ -186,12 +190,14 @@ in
             rules=default; [ -e ~/.config/git/config-work ] && rules=work; \
             not=; case $1 in ''' | *[[:space:]]* | *[][*?\\]*) ;; \
             *) git remote | grep -qxF -- "$1" && not=" --not --remotes=$1 --remotes=upstream" ;; esac; \
+            scan() { out=$(${gitleaks} git --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml \
+            --log-opts="--no-color --no-ext-diff --no-textconv --root --diff-merges=$1 $sha$not" 2>&1) && [ -z "$out" ]; }; \
             while read -r _ sha _ _; do \
             case $sha in *[!0]*) ;; *) continue ;; esac; \
             git rev-parse -q --verify "$sha^{commit}" >/dev/null || \
             { echo "gitleaks-push: $sha is not a commit, and gitleaks scans only commits" >&2; exit 1; }; \
-            out=$(${gitleaks} git --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml \
-            --log-opts="--no-color --no-ext-diff --no-textconv --root --diff-merges=first-parent $sha$not" 2>&1) && [ -z "$out" ] || \
+            scan first-parent || \
+            { [ "$(git rev-list --min-parents=3 --count $sha$not)" = 0 ] && scan remerge; } || \
             { printf '%s\n' "$out" >&2; exit 1; }; \
             msgs=$(git show -s --no-show-signature --format= "$sha" && echo && git log --no-show-signature --format=%B $sha$not) || exit 1; \
             printf '%s' "$msgs" | ${gitleaks} stdin --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml || exit 1; \

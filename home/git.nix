@@ -20,11 +20,12 @@ let
   # nothing.
   textDiff = "--text --no-color --no-ext-diff --no-textconv";
   # tr makes UTF-16 readable. awk keeps the added lines and the new file names (only the
-  # `diff --git` line names an empty new file). It puts an empty line after each, because
+  # `diff --git` line names an empty new file), not the `+++` line, which names each edited
+  # file. It puts an empty line after each, because
   # gitleaks splits long input at empty lines: without one, a term on the split got through.
   textScan = joinLines ''
     LC_ALL=C tr -d '\000' | \
-    LC_ALL=C awk '/^diff --git /{name=$0;next} /^new file mode /{$0=name} /^(\+|diff --git |(rename|copy) to )/{print $0 "\n"}' | \
+    LC_ALL=C awk '/^diff --git /{name=$0;head=1;next} /^@@ /{head=0} head&&/^\+/{next} /^new file mode /{$0=name} /^(\+|diff --git |(rename|copy) to )/{print $0 "\n"}' | \
     ${gitleaks} stdin --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml 2>&1 || \
     echo "gitleaks: this scan names no file. Look for an error from git above, then in file names, lock files, images and files marked -diff."'';
 in

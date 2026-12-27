@@ -252,6 +252,20 @@ personal() {
 	[ "$status" -eq 0 ]
 }
 
+@test "staged passes an edit of a file whose folder is named after a term" {
+	mkdir Initech
+	commit Initech/f hello
+	hook gitleaks-staged
+	run commit Initech/f bye
+	[ "$status" -eq 0 ]
+}
+
+@test "staged refuses a term after two plus signs" {
+	hook gitleaks-staged
+	run commit package-lock.json '++ Initech'
+	[ "$status" -ne 0 ]
+}
+
 @test "staged refuses on a work Mac without work.toml" {
 	hook gitleaks-staged
 	rm "$HOME/.config/gitleaks/work.toml"

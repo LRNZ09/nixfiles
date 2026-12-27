@@ -7,8 +7,8 @@
 # --log-opts goes to gitleaks' own git log -p, and its flags keep user config
 # from hiding a line. Measured on
 # gitleaks 8.30.1, each of these let an address through without them: color.ui
-# or color.diff set to always, a textconv driver, log.showRoot=false on a root
-# commit, and a merge's own changes.
+# or color.diff set to always, a textconv driver, a file marked -diff,
+# log.showRoot=false on a root commit, and a merge's own changes.
 #
 # gitleaks splits --log-opts at spaces, and when its git log fails it scans
 # nothing. $1 is the remote's name, or on a push to a URL or path
@@ -36,6 +36,6 @@ while read -r _ sha _ _; do
 	# When its git log fails, gitleaks exits 0 and prints the error. A clean run
 	# prints nothing at this log level, so any output refuses the push.
 	out=$(gitleaks git --log-level=error --no-banner --redact -v --config .gitleaks.toml \
-		--log-opts="--no-color --no-ext-diff --no-textconv --root --diff-merges=first-parent $sha$not" 2>&1) &&
+		--log-opts="--text --no-color --no-ext-diff --no-textconv --root --diff-merges=first-parent $sha$not" 2>&1) &&
 		[ -z "$out" ] || { printf '%s\n' "$out"; exit 1; }
 done

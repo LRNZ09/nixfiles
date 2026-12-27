@@ -649,6 +649,14 @@ personal() {
 	[ "$status" -ne 0 ] && [[ $output == *github-pat* ]]
 }
 
+@test "repo script refuses a secret in a file marked -diff" {
+	repo_script
+	echo '* -diff' >.git/info/attributes
+	commit f "$ghp"
+	run git push -q origin HEAD:main
+	[ "$status" -ne 0 ]
+}
+
 @test "repo script refuses when gitleaks cannot read the changes" {
 	repo_script
 	commit f hello

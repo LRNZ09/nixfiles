@@ -21,8 +21,9 @@ setup() {
 	printf '[extend]\nuseDefault = true\n' >"$HOME/.config/gitleaks/default.toml"
 	printf '[extend]\npath = "%s"\n\n[[rules]]\nid = "term-1"\ndescription = "Initech"\nregex = "(?i)\\\\QInitech\\\\E"\n' \
 		"$HOME/.config/gitleaks/default.toml" >"$HOME/.config/gitleaks/work.toml"
-	# In two pieces, so nixfiles' own gitleaks doesn't flag this file.
+	# These two are in pieces, so nixfiles' own gitleaks doesn't flag this file.
 	ghp="ghp_""aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5"
+	gosum="golang.org/x/oauth2 v0.23.0 h1:PbgcYx2W7i""4LvjJWEbf0ngHV6qJYr86PkAV3bXdLEbs="
 
 	git init -q --bare "$BATS_TEST_TMPDIR/remote.git"
 	git init -q -b main "$BATS_TEST_TMPDIR/work"
@@ -252,6 +253,20 @@ personal() {
 	[ "$status" -eq 0 ]
 }
 
+# gitleaks skips lock files because its secret rules take such hashes for keys.
+@test "staged passes a hash in a lock file that looks like a secret" {
+	hook gitleaks-staged
+	run commit go.sum "$gosum"
+	[ "$status" -eq 0 ]
+}
+
+@test "staged passes a hash that looks like a secret on a personal Mac" {
+	personal
+	hook gitleaks-staged
+	run commit go.sum "$gosum"
+	[ "$status" -eq 0 ]
+}
+
 @test "staged passes an edit of a file whose folder is named after a term" {
 	mkdir Initech
 	commit Initech/f hello
@@ -368,12 +383,12 @@ personal() {
 	[ "$status" -ne 0 ]
 }
 
-@test "push names the file marked -diff that holds a term" {
+@test "push refuses a term in a file marked -diff" {
 	hook gitleaks-push
 	echo '* -diff' >.git/info/attributes
-	commit marked.txt Initech
+	commit f Initech
 	run git push -q origin HEAD:main
-	[ "$status" -ne 0 ] && [[ $output == *marked.txt* ]]
+	[ "$status" -ne 0 ]
 }
 
 @test "push says where to look when it names no file" {

@@ -13,21 +13,24 @@ let
   # so each hook command keeps its line breaks here and git gets one line.
   joinLines = lib.replaceStrings [ "\\\n" ] [ "" ];
 
-  # The second scan of a change. `gitleaks git` names the file it finds something in,
-  # and some of its rules need the file's path. But it skips paths such as lock files and
-  # SVGs, and it sees only what git's diff shows: nothing of a file marked -diff, say.
-  # This scan reads the change as text, without paths. When it finds nothing, it prints
+  # The scan for work terms, after gitleaks' own scan of a change. That one skips lock files,
+  # SVGs and more, because its secret rules give false alarms there. It also sees only what
+  # git's diff shows: nothing of a file marked -diff, say. `terms <git command>` reads the
+  # change as text and uses only the rules that work.toml itself holds (with no --enable-rule,
+  # gitleaks uses all rules). A personal Mac skips it. When it finds nothing, it prints
   # nothing.
-  textDiff = "--text --no-color --no-ext-diff --no-textconv";
   # tr makes UTF-16 readable. awk keeps the added lines and the new file names (only the
   # `diff --git` line names an empty new file), not the `+++` line, which names each edited
-  # file. It puts an empty line after each, because
-  # gitleaks splits long input at empty lines: without one, a term on the split got through.
-  textScan = joinLines ''
+  # file. It puts an empty line after each, because gitleaks splits long input at empty
+  # lines: without one, a term on the split got through.
+  terms = joinLines ''
+    set -o pipefail; terms() { [ "$rules" = default ] || \
+    "$@" --text --no-color --no-ext-diff --no-textconv | \
     LC_ALL=C tr -d '\000' | \
     LC_ALL=C awk '/^diff --git /{name=$0;head=1;next} /^@@ /{head=0} head&&/^\+/{next} /^new file mode /{$0=name} /^(\+|diff --git |(rename|copy) to )/{print $0 "\n"}' | \
-    ${gitleaks} stdin --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml 2>&1 || \
-    echo "gitleaks: this scan names no file. Look for an error from git above, then in file names, lock files, images and files marked -diff."'';
+    ${gitleaks} stdin $(sed -nE 's/^ *id *= *.(.+).$/--enable-rule=\1/p' ~/.config/gitleaks/"$rules".toml) \
+    --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml 2>&1 || \
+    echo "gitleaks: this scan names no file. Look for an error from git above, then in file names, lock files, images and files marked -diff."; };'';
 in
 {
   # The gitleaks that the guard's hooks run. checks/guard.nix sets nixpkgs' gitleaks.
@@ -182,9 +185,9 @@ in
         gitleaks-staged = {
           event = "pre-commit";
           command = joinLines ''
-            rules=default; [ -e ~/.config/git/config-work ] && rules=work; set -o pipefail; \
+            rules=default; [ -e ~/.config/git/config-work ] && rules=work; \
             ${gitleaks} git --staged --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml || exit 1; \
-            out=$(git diff --cached ${textDiff} | ${textScan}); \
+            ${terms} out=$(terms git diff --cached); \
             [ -z "$out" ] || { printf '%s\n' "$out" >&2; exit 1; }; :'';
         };
 
@@ -209,10 +212,11 @@ in
             rules=default; [ -e ~/.config/git/config-work ] && rules=work; \
             not=; case $1 in ''' | *[[:space:]]* | *[][*?\\]*) ;; \
             *) git remote | grep -qxF -- "$1" && not=" --not --remotes=$1 --remotes=upstream" ;; esac; \
-            set -o pipefail; \
-            scan() { opts="${textDiff} --root --diff-merges=$1 $sha$not"; \
-            out=$(${gitleaks} git --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml --log-opts="$opts" 2>&1) && [ -z "$out" ] && \
-            out=$(git log --format= -p $opts | ${textScan}) && [ -z "$out" ]; }; \
+            ${terms} \
+            scan() { commits="--root --diff-merges=$1 $sha$not"; \
+            out=$(${gitleaks} git --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml \
+            --log-opts="--no-color --no-ext-diff --no-textconv $commits" 2>&1) && [ -z "$out" ] && \
+            out=$(terms git log --format= -p $commits) && [ -z "$out" ]; }; \
             while read -r _ sha _ _; do \
             case $sha in *[!0]*) ;; *) continue ;; esac; \
             git rev-parse -q --verify "$sha^{commit}" >/dev/null || \

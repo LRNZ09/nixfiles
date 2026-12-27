@@ -462,6 +462,34 @@ personal() {
 	[ "$status" -eq 0 ]
 }
 
+@test "push refuses a new branch whose name holds a term" {
+	hook gitleaks-push
+	run git push -q origin HEAD:refs/heads/fix/initech-login
+	[ "$status" -ne 0 ]
+}
+
+@test "push refuses a new tag whose name holds a term" {
+	hook gitleaks-push
+	git tag initech-1.0
+	run git push -q origin initech-1.0
+	[ "$status" -ne 0 ]
+}
+
+@test "push passes a branch name that the remote holds" {
+	git push -q origin HEAD:refs/heads/initech
+	hook gitleaks-push
+	commit f hello
+	run git push -q origin HEAD:refs/heads/initech
+	[ "$status" -eq 0 ]
+}
+
+@test "push passes the deletion of a branch named after a term" {
+	git push -q origin HEAD:refs/heads/initech
+	hook gitleaks-push
+	run git push -q origin :refs/heads/initech
+	[ "$status" -eq 0 ]
+}
+
 @test "push refuses a tag whose message names a term" {
 	hook gitleaks-push
 	git tag -am "port the Initech fix" v1

@@ -196,6 +196,7 @@ in
         # `gitleaks git` never reads: a cherry-pick, am or rebase runs no commit-msg
         # hook. With a word such as Sourcegraph near, gitleaks takes a commit hash for a
         # key, so sed drops the hash lines.
+        # The name of a branch or tag counts too, when the remote does not have it yet.
         # `git show` adds the message of an annotated tag, which `git log` leaves
         # out. It ends in `:` because git appends "$@" to the command.
         # It also skips the commits that a remote named upstream holds: a fork branch
@@ -219,7 +220,7 @@ in
             out=$(${gitleaks} git --log-level=error --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml \
             --log-opts="--no-color --no-ext-diff --no-textconv $commits" 2>&1) && [ -z "$out" ] && \
             out=$(terms git log --format= -p $commits) && [ -z "$out" ]; }; \
-            while read -r _ sha _ _; do \
+            while read -r _ sha ref old; do \
             case $sha in *[!0]*) ;; *) continue ;; esac; \
             git rev-parse -q --verify "$sha^{commit}" >/dev/null || \
             { echo "gitleaks-push: $sha is not a commit, and gitleaks scans only commits" >&2; exit 1; }; \
@@ -227,7 +228,8 @@ in
             { [ "$(git rev-list --min-parents=3 --count $sha$not)" = 0 ] && scan remerge; } || \
             { printf '%s\n' "$out" >&2; exit 1; }; \
             msgs=$(git show -s --no-show-signature --format= "$sha" && echo && git log --no-show-signature --format=raw $sha$not | sed -E '/^(commit|tree|parent) /d') || exit 1; \
-            printf '%s' "$msgs" | ${gitleaks} stdin --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml || exit 1; \
+            case $old in *[!0]*) ref= ;; esac; \
+            printf '%s\n\n%s' "$ref" "$msgs" | ${gitleaks} stdin --no-banner --redact -v --ignore-gitleaks-allow -c ~/.config/gitleaks/"$rules".toml || exit 1; \
             done; :'';
         };
 

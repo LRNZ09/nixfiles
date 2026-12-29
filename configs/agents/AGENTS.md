@@ -116,6 +116,7 @@ Notes use the neutral term; use your agent's tool for it.
 - **Frontend look comes from the skill:** Before you design or restyle a UI, load the `frontend-design` skill. A repo's design system wins over it.
 - **Every visual choice gets a rendered comparison:** Before asking me any design or visual decision, render each option with real content side by side (plus the current version, if any) and open it; never ask from text or ASCII previews alone. Ask once per session before the first browser open; re-render after each round that changes the look.
 - **No inline styles:** avoid per-element values in `style` attributes or React `style` props; give the element a class and set the values in a stylesheet.
+- **Let the user choose the look in the settings:** in an app that I build, when several looks or behaviours of a feature are all good (such as the pins on a map), make my pick the default and add an option in the settings of the app for the others. This is about the people who use the app; "Least config" is about the config of tools.
 
 ### Feedback — Framework / library patterns
 

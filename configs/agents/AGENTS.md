@@ -20,10 +20,10 @@ Notes use the neutral term; use your agent's tool for it.
 
 | Term | Claude Code | Pi |
 | --- | --- | --- |
-| question prompt | AskUserQuestion | `ask_user_question` (@juicesharp/rpiv-ask-user-question, not installed) |
+| question prompt | AskUserQuestion | `ask_user_question` (@juicesharp/rpiv-ask-user-question) |
 | file-edit tool | Edit / Write | `edit` / `write` |
 | skill | Skill tool | read its `SKILL.md` |
-| reviewer agent | a subagent | `subagent` (pi-subagents, not installed) |
+| reviewer agent | a subagent | `subagent` (pi-subagents) |
 | MCP tool | MCP servers | the MCP extension |
 
 ## Global memory

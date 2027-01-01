@@ -13,7 +13,7 @@ minimum_release_age_exclude = ["beautifoo/skills"]
 
 [trust]
 github_orgs = ["getsentry", "mattpocock", "anthropics", "GoogleChrome"]
-github_repos = ["beautifoo/skills", "vercel-labs/skills"]
+github_repos = ["beautifoo/skills", "vercel-labs/skills", "obra/superpowers"]
 
 [[skills]]
 name = "dotagents"
@@ -102,6 +102,15 @@ source = "mattpocock/skills"
 [[skills]]
 name = "writing-for-agents"
 source = "mattpocock/skills"
+
+# Jesse Vincent's superpowers: the whole bundle, the skills cross-reference
+# each other (using-superpowers dispatches the rest). Declared by hand because
+# `add` treats the source as plugin-only (it ships plugin manifests) and its
+# .codex-plugin manifest fails dotagents' schema. Overlaps with local tdd,
+# code-review and diagnosing-bugs on similar triggers.
+[[skills]]
+name = "*"
+source = "obra/superpowers"
 
 [[skills]]
 name = "modern-web-guidance" # web best practices; its npx @latest skips the age gate

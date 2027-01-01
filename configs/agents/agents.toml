@@ -113,13 +113,15 @@ name = "*"
 source = "obra/superpowers"
 
 # Dietrich Gebert's ponytail (lazy senior dev mode: YAGNI, smallest fix).
-# Declared by hand because the repo ships plugin manifests and its
-# .github/plugin/marketplace.json declares `skills` as a string, which
-# dotagents' plugin schema rejects, so `add` can't reach the skills.
+# Declared as a plugin because `add` can't resolve it: the .github marketplace
+# has `skills` as a string and .claude-plugin has `hooks` as an array, both
+# rejected by dotagents' schema; an explicit path to the root plugin.json works.
 # Overlaps with code-review and diagnosing-bugs on review/debug asks.
-[[skills]]
-name = "*"
+[[plugins]]
+name = "ponytail"
 source = "DietrichGebert/ponytail"
+path = "."
+targets = ["pi"]
 
 [[skills]]
 name = "modern-web-guidance" # web best practices; its npx @latest skips the age gate

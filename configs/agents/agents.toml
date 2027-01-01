@@ -113,15 +113,21 @@ name = "*"
 source = "obra/superpowers"
 
 # Dietrich Gebert's ponytail (lazy senior dev mode: YAGNI, smallest fix).
-# Declared as a plugin because `add` can't resolve it: the .github marketplace
-# has `skills` as a string and .claude-plugin has `hooks` as an array, both
-# rejected by dotagents' schema; an explicit path to the root plugin.json works.
-# Overlaps with code-review and diagnosing-bugs on review/debug asks.
-[[plugins]]
-name = "ponytail"
-source = "DietrichGebert/ponytail"
-path = "."
-targets = ["pi"]
+# Kept disabled: dotagents' pi support writes only MCP configs and skill
+# projections, it cannot register a pi package, so it can never deliver
+# ponytail's pi extension (the ruleset injection and the /ponytail commands).
+# Ponytail is installed directly as a pi package instead:
+#   pi install git:github.com/DietrichGebert/ponytail
+# Trade-off while disabled: claude sessions get no ponytail skills.
+# To restore here: uncomment the block below and run
+# `npx @sentry/dotagents install` (the explicit path is required because
+# dotagents' schema rejects the repo's marketplace and .claude-plugin
+# manifests). Overlaps with code-review and diagnosing-bugs on review/debug asks.
+#[[plugins]]
+#name = "ponytail"
+#source = "DietrichGebert/ponytail"
+#path = "."
+#targets = ["pi"]
 
 [[skills]]
 name = "modern-web-guidance" # web best practices; its npx @latest skips the age gate
@@ -132,3 +138,7 @@ path = "skills/modern-web-guidance"
 name = "backlog"
 command = "backlog"
 args = [ "mcp", "start" ]
+
+[[skills]]
+name = "rex"
+source = "path:skills/rex"

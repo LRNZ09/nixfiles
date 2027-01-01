@@ -13,7 +13,7 @@ minimum_release_age_exclude = ["beautifoo/skills"]
 
 [trust]
 github_orgs = ["getsentry", "mattpocock", "anthropics", "GoogleChrome"]
-github_repos = ["beautifoo/skills", "vercel-labs/skills", "obra/superpowers"]
+github_repos = ["beautifoo/skills", "vercel-labs/skills", "obra/superpowers", "DietrichGebert/ponytail"]
 
 [[skills]]
 name = "dotagents"
@@ -111,6 +111,15 @@ source = "mattpocock/skills"
 [[skills]]
 name = "*"
 source = "obra/superpowers"
+
+# Dietrich Gebert's ponytail (lazy senior dev mode: YAGNI, smallest fix).
+# Declared by hand because the repo ships plugin manifests and its
+# .github/plugin/marketplace.json declares `skills` as a string, which
+# dotagents' plugin schema rejects, so `add` can't reach the skills.
+# Overlaps with code-review and diagnosing-bugs on review/debug asks.
+[[skills]]
+name = "*"
+source = "DietrichGebert/ponytail"
 
 [[skills]]
 name = "modern-web-guidance" # web best practices; its npx @latest skips the age gate
